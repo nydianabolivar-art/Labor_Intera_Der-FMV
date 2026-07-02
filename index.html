@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratorio Interactivo · Derivadas de Funciones Multivariadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<style>
+:root{
+  --bg:#0B1026;
+  --bg2:#0E1430;
+  --panel:#141C3A;
+  --panel2:#1B2450;
+  --line:#27305C;
+  --ink:#E9EEFF;
+  --muted:#9AA7D9;
+  --cyan:#22D3EE;
+  --violet:#A78BFA;
+  --pink:#F472B6;
+  --green:#34D399;
+  --red:#FB7185;
+  --amber:#FBBF24;
+  --grad:linear-gradient(90deg,#22D3EE 0%,#A78BFA 55%,#F472B6 100%);
+  --radius:16px;
+  --shadow:0 10px 30px rgba(3,7,25,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'IBM Plex Sans',system-ui,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(167,139,250,.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(34,211,238,.12), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  line-height:1.6;
+}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;line-height:1.2}
+code,.mono{font-family:'IBM Plex Mono',monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+/* ---------- HEADER ---------- */
+header{
+  position:relative;
+  padding:42px 0 30px;
+  overflow:hidden;
+  border-bottom:1px solid var(--line);
+}
+header .contours{
+  position:absolute;inset:0;opacity:.35;pointer-events:none;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'Space Grotesk',sans-serif;font-size:.78rem;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--cyan);
+  border:1px solid rgba(34,211,238,.35);border-radius:999px;
+  padding:6px 14px;background:rgba(34,211,238,.07);
+  margin-bottom:16px;
+}
+header h1{
+  font-size:clamp(1.7rem,3.6vw,2.7rem);font-weight:700;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+  max-width:820px;
+}
+header p.sub{color:var(--muted);max-width:720px;margin-top:10px;font-size:1.02rem}
+.topics{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.topic{
+  font-size:.82rem;padding:6px 13px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--muted);
+}
+.topic b{color:var(--ink);font-weight:600}
+
+/* ---------- TABS ---------- */
+nav.tabs{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,16,38,.85);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+nav.tabs .wrap{display:flex;gap:8px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.tab-btn{
+  font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;
+  color:var(--muted);background:transparent;border:1px solid transparent;
+  padding:10px 20px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;transition:all .22s ease;
+}
+.tab-btn:hover{color:var(--ink);background:var(--panel)}
+.tab-btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.tab-btn.active{
+  color:#06121f;background:var(--grad);box-shadow:0 6px 20px rgba(120,150,255,.35);
+}
+.tab-panel{display:none;padding:34px 0 70px;animation:fadeUp .35s ease}
+.tab-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .tab-panel{animation:none}
+  *{transition:none!important}
+}
+
+/* ---------- CARDS / LAYOUT ---------- */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);margin-bottom:26px;
+}
+.card h2{font-size:1.45rem;margin-bottom:8px}
+.card h3{font-size:1.12rem;margin:18px 0 8px;color:var(--cyan)}
+.card p{color:#C6CFF2;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.kicker{
+  font-family:'Space Grotesk',sans-serif;font-size:.74rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--violet);margin-bottom:6px;display:block;
+}
+.formula{
+  background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--cyan);
+  border-radius:10px;padding:14px 18px;margin:12px 0;
+  font-family:'IBM Plex Mono',monospace;font-size:.98rem;color:var(--ink);
+  overflow-x:auto;white-space:nowrap;
+}
+.callout{
+  border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;
+  border:1px solid;display:flex;gap:12px;align-items:flex-start;
+}
+.callout .ico{font-size:1.2rem;line-height:1.4}
+.callout.idea{border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07);color:#FDE9B8}
+.callout.key{border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.07);color:#C9F3FB}
+.callout.warn{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.07);color:#FBD1D9}
+
+/* ---------- CONTROLS ---------- */
+.controls{
+  display:flex;flex-wrap:wrap;gap:16px;align-items:center;
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;margin:14px 0;
+}
+.ctrl{display:flex;flex-direction:column;gap:4px;min-width:150px;flex:1}
+.ctrl label{font-size:.8rem;color:var(--muted);font-weight:500}
+.ctrl output{font-family:'IBM Plex Mono',monospace;font-size:.85rem;color:var(--cyan)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet));outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--violet);box-shadow:0 2px 8px rgba(0,0,0,.5);
+}
+input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--violet);
+}
+select,input[type=text],input[type=number]{
+  background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:10px;padding:10px 12px;font-size:.95rem;font-family:'IBM Plex Mono',monospace;
+  width:100%;
+}
+select:focus,input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:var(--cyan)}
+.btn{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:.95rem;
+  border:none;border-radius:12px;padding:12px 24px;cursor:pointer;transition:transform .15s, box-shadow .15s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.btn.primary{background:var(--grad);color:#06121f;box-shadow:0 6px 18px rgba(120,150,255,.35)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(120,150,255,.45)}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{
+  font-family:'IBM Plex Mono',monospace;font-size:.82rem;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+  border-radius:999px;padding:6px 14px;cursor:pointer;transition:all .18s;
+}
+.chip:hover,.chip.active{border-color:var(--cyan);color:var(--cyan);background:rgba(34,211,238,.08)}
+
+/* ---------- PLOTS ---------- */
+.plot{
+  width:100%;height:440px;border-radius:12px;overflow:hidden;
+  background:var(--bg2);border:1px solid var(--line);
+}
+.plot.tall{height:520px}
+.plot.short{height:340px}
+.plot-caption{font-size:.85rem;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* ---------- RESULT PANELS (LAB) ---------- */
+.results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
+.res{
+  background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+  transition:border-color .2s;
+}
+.res:hover{border-color:var(--violet)}
+.res .lbl{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.res .val{font-family:'IBM Plex Mono',monospace;font-size:1.02rem;color:var(--cyan);word-break:break-word}
+.res .val.big{font-size:1.3rem;color:var(--pink)}
+.feedback-live{
+  border-radius:12px;border:1px solid rgba(52,211,153,.4);
+  background:rgba(52,211,153,.06);padding:16px 20px;margin-top:14px;
+}
+.feedback-live h4{color:var(--green);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.feedback-live ul{margin-left:20px;color:#CBEFDF;font-size:.94rem}
+.feedback-live li{margin-bottom:6px}
+.tipbox{
+  border-radius:12px;border:1px dashed rgba(251,191,36,.5);
+  background:rgba(251,191,36,.05);padding:14px 18px;margin-top:14px;color:#FDE9B8;font-size:.93rem;
+}
+.tipbox b{color:var(--amber)}
+.predict{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;
+}
+.predict .pbtn{
+  font-family:'Space Grotesk',sans-serif;font-weight:600;border-radius:10px;padding:9px 18px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:all .18s;
+}
+.predict .pbtn:hover{border-color:var(--cyan)}
+.predict .pbtn.correct{background:rgba(52,211,153,.2);border-color:var(--green);color:var(--green)}
+.predict .pbtn.wrong{background:rgba(251,113,133,.2);border-color:var(--red);color:var(--red)}
+.err{color:var(--red);font-family:'IBM Plex Mono',monospace;font-size:.9rem;margin-top:8px}
+
+/* ---------- IFA ---------- */
+.ifa-hero{
+  text-align:center;padding:30px 20px;
+}
+.ifa-hero h2{font-size:1.9rem;margin-bottom:10px}
+.comp-badges{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.comp-badge{
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+  padding:16px 22px;min-width:190px;text-align:left;
+}
+.comp-badge .cb-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:4px}
+.comp-badge.i .cb-title{color:var(--cyan)}
+.comp-badge.f .cb-title{color:var(--violet)}
+.comp-badge.a .cb-title{color:var(--pink)}
+.comp-badge p{font-size:.85rem;color:var(--muted)}
+.name-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.name-row input{max-width:340px}
+.progress-wrap{
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;
+}
+.progress-bar{
+  flex:1;min-width:200px;height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;border:1px solid var(--line);
+}
+.progress-fill{height:100%;width:0%;background:var(--grad);border-radius:99px;transition:width .4s ease}
+.score-pill{
+  font-family:'IBM Plex Mono',monospace;font-size:.9rem;color:var(--ink);
+  background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 16px;
+}
+.q-comp-tag{
+  display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:.75rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;border-radius:999px;padding:5px 14px;margin-bottom:12px;
+}
+.q-comp-tag.I{background:rgba(34,211,238,.12);color:var(--cyan);border:1px solid rgba(34,211,238,.4)}
+.q-comp-tag.F{background:rgba(167,139,250,.12);color:var(--violet);border:1px solid rgba(167,139,250,.4)}
+.q-comp-tag.A{background:rgba(244,114,182,.12);color:var(--pink);border:1px solid rgba(244,114,182,.4)}
+.q-text{font-size:1.08rem;color:var(--ink);margin-bottom:6px;font-weight:500}
+.q-context{
+  background:var(--bg2);border:1px solid var(--line);border-radius:10px;
+  padding:12px 16px;margin-bottom:16px;color:#C6CFF2;font-size:.95rem;
+}
+.options{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{
+  text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+  border-radius:12px;padding:14px 18px;cursor:pointer;font-size:.97rem;transition:all .18s;
+  display:flex;gap:12px;align-items:flex-start;font-family:'IBM Plex Sans',sans-serif;
+}
+.opt .letter{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--muted);
+  min-width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;
+}
+.opt:hover:not(:disabled){border-color:var(--cyan);transform:translateX(4px)}
+.opt:disabled{cursor:default}
+.opt.sel-correct{border-color:var(--green);background:rgba(52,211,153,.12)}
+.opt.sel-correct .letter{border-color:var(--green);color:var(--green)}
+.opt.sel-wrong{border-color:var(--red);background:rgba(251,113,133,.12)}
+.opt.sel-wrong .letter{border-color:var(--red);color:var(--red)}
+.opt.reveal-correct{border-color:var(--green)}
+.q-feedback{
+  margin-top:16px;border-radius:12px;padding:16px 20px;font-size:.95rem;display:none;
+}
+.q-feedback.ok{display:block;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.4);color:#CBEFDF}
+.q-feedback.no{display:block;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.4);color:#FBD1D9}
+.q-feedback b{display:block;margin-bottom:6px;font-family:'Space Grotesk',sans-serif}
+.q-nav{display:flex;justify-content:flex-end;margin-top:18px}
+
+/* ---------- RESULTADOS / CERTIFICADO ---------- */
+.final-score{
+  font-family:'Space Grotesk',sans-serif;font-size:3.2rem;font-weight:700;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.breakdown{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.bd{
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 22px;min-width:150px;
+}
+.bd .n{font-family:'IBM Plex Mono',monospace;font-size:1.4rem}
+.bd.i .n{color:var(--cyan)}.bd.f .n{color:var(--violet)}.bd.a .n{color:var(--pink)}
+.bd .l{font-size:.8rem;color:var(--muted)}
+#certCanvas{max-width:100%;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.cert-actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+
+/* ---------- PASO A PASO ---------- */
+.step-card{
+  background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--violet);
+  border-radius:12px;padding:18px 22px;margin-bottom:14px;animation:fadeUp .3s ease;
+}
+.step-card.hiddenstep{display:none}
+.step-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.step-num{
+  font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.15em;
+  text-transform:uppercase;color:#06121f;background:var(--grad);border-radius:999px;padding:4px 14px;
+}
+.rule-badge{
+  display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:.72rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--amber);
+  border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);
+  border-radius:999px;padding:3px 12px;
+}
+.step-card h3{margin:10px 0 6px;color:var(--ink);font-size:1.05rem}
+.step-card .formula{margin:10px 0}
+.dtable{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:10px}
+.dtable th{
+  text-align:left;font-family:'Space Grotesk',sans-serif;font-size:.72rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line);
+}
+.dtable td{padding:8px 10px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;color:var(--ink);vertical-align:top}
+.dtable td:first-child{color:var(--cyan)}
+.dtable td:last-child{color:var(--pink)}
+.paso-nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+footer{
+  border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.85rem;text-align:center;
+}
+</style>
+</head>
+<body>
+<!-- ================= HEADER ================= -->
+<header>
+  <svg class="contours" viewBox="0 0 1400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="cg" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#22D3EE" stop-opacity=".5"/>
+        <stop offset=".55" stop-color="#A78BFA" stop-opacity=".4"/>
+        <stop offset="1" stop-color="#F472B6" stop-opacity=".35"/>
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#cg)" stroke-width="1.3">
+      <ellipse cx="1120" cy="150" rx="60" ry="26"/>
+      <ellipse cx="1120" cy="150" rx="120" ry="55"/>
+      <ellipse cx="1120" cy="150" rx="190" ry="90"/>
+      <ellipse cx="1120" cy="150" rx="270" ry="130"/>
+      <ellipse cx="1120" cy="150" rx="360" ry="175"/>
+      <ellipse cx="230" cy="230" rx="45" ry="20"/>
+      <ellipse cx="230" cy="230" rx="95" ry="44"/>
+      <ellipse cx="230" cy="230" rx="155" ry="74"/>
+      <ellipse cx="230" cy="230" rx="225" ry="110"/>
+    </g>
+    <g stroke="#F472B6" stroke-width="2.4" marker-end="none">
+      <line x1="1120" y1="150" x2="1035" y2="105"/>
+      <polygon points="1030,102 1048,104 1038,118" fill="#F472B6"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <span class="eyebrow">Cálculo Multivariado · Laboratorio Interactivo</span>
+    <h1>Derivadas de Funciones Multivariadas</h1>
+    <p class="sub">Explora cómo cambia una superficie en cada dirección: derivadas parciales, derivadas de orden superior, el vector gradiente y la derivada direccional — con visualización 3D, experimentación libre y evaluación por competencias.</p>
+    <div class="topics">
+      <span class="topic"><b>∂f/∂x, ∂f/∂y</b> · Derivadas parciales</span>
+      <span class="topic"><b>fₓₓ, fₓᵧ, fᵧᵧ</b> · Orden superior</span>
+      <span class="topic"><b>∇f</b> · Gradiente</span>
+      <span class="topic"><b>D<sub>u</sub>f</b> · Derivada direccional</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= NAV ================= -->
+<nav class="tabs" role="tablist" aria-label="Secciones del laboratorio">
+  <div class="wrap">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="teoria" onclick="switchTab('teoria')">📚 Reforzamiento Teórico</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="paso" onclick="switchTab('paso')">🪜 Deriva Paso a Paso</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="lab" onclick="switchTab('lab')">🧪 Laboratorio Virtual</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="ifa" onclick="switchTab('ifa')">🎯 Evaluación IFA</button>
+  </div>
+</nav>
+
+<!-- ================= TAB 1: TEORÍA ================= -->
+<section id="tab-teoria" class="tab-panel active" role="tabpanel">
+<div class="wrap">
+
+  <!-- 1. DERIVADAS PARCIALES -->
+  <div class="card">
+    <span class="kicker">Concepto 1</span>
+    <h2>Derivadas parciales: cortar la superficie para ver una sola dirección</h2>
+    <div class="grid2">
+      <div>
+        <p>Una función de dos variables <code>z = f(x, y)</code> define una <b>superficie</b>. Como hay infinitas direcciones para moverse desde un punto, la pregunta “¿cómo cambia f?” necesita precisar <b>en qué dirección</b>.</p>
+        <p>La <b>derivada parcial respecto a x</b> congela la variable <code>y = b</code> (corta la superficie con un plano vertical) y mide la pendiente de la curva resultante:</p>
+        <div class="formula">∂f/∂x (a,b) = lím<sub>h→0</sub> [ f(a+h, b) − f(a, b) ] / h</div>
+        <div class="formula">∂f/∂y (a,b) = lím<sub>h→0</sub> [ f(a, b+h) − f(a, b) ] / h</div>
+        <div class="callout key"><span class="ico">🔑</span><span><b>Interpretación geométrica:</b> ∂f/∂x(a,b) es la pendiente de la recta tangente a la <i>traza</i> de la superficie en el plano y = b, en el punto (a, b, f(a,b)). En la práctica se deriva tratando la otra variable como constante.</span></div>
+        <div class="callout idea"><span class="ico">💡</span><span><b>Lectura aplicada:</b> si T(x,y) es la temperatura de una placa, ∂T/∂x(a,b) indica cuántos grados cambia T por unidad recorrida en dirección x, partiendo de (a,b). Las unidades siempre son <i>(unidades de f)/(unidades de la variable)</i>.</span></div>
+      </div>
+      <div>
+        <div class="controls">
+          <div class="ctrl">
+            <label for="t1-func">Superficie f(x,y)</label>
+            <select id="t1-func">
+              <option value="x^2 + y^2">x² + y² (paraboloide)</option>
+              <option value="x^2 - y^2">x² − y² (silla de montar)</option>
+              <option value="sin(x) * cos(y)">sin(x)·cos(y) (ondulada)</option>
+              <option value="exp(-(x^2+y^2)/3) * 4">4·e^(−(x²+y²)/3) (campana)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label for="t1-a">Punto: a (coordenada x)</label>
+            <input type="range" id="t1-a" min="-2" max="2" step="0.1" value="1">
+            <output id="t1-a-out">a = 1.0</output>
+          </div>
+          <div class="ctrl">
+            <label for="t1-b">Plano de corte: y = b</label>
+            <input type="range" id="t1-b" min="-2" max="2" step="0.1" value="0.5">
+            <output id="t1-b-out">b = 0.5</output>
+          </div>
+        </div>
+        <div id="plot-t1" class="plot"></div>
+        <p class="plot-caption">Mueve los deslizadores: la curva amarilla es la traza y = b y la recta magenta es la tangente cuya pendiente es ∂f/∂x(a,b). El valor se actualiza en vivo: <span class="mono" id="t1-slope" style="color:var(--pink)">∂f/∂x = …</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ORDEN SUPERIOR -->
+  <div class="card">
+    <span class="kicker">Concepto 2</span>
+    <h2>Derivadas de orden superior y el teorema de Clairaut</h2>
+    <div class="grid2">
+      <div>
+        <p>Las derivadas parciales son a su vez funciones de (x, y): pueden derivarse de nuevo. Para f(x,y) existen <b>cuatro</b> derivadas de segundo orden:</p>
+        <div class="formula">fₓₓ = ∂²f/∂x²&nbsp;&nbsp;&nbsp;fᵧᵧ = ∂²f/∂y²&nbsp;&nbsp;&nbsp;fₓᵧ = ∂²f/∂y∂x&nbsp;&nbsp;&nbsp;fᵧₓ = ∂²f/∂x∂y</div>
+        <p><b>fₓₓ</b> y <b>fᵧᵧ</b> miden la <i>concavidad</i> de la superficie a lo largo de cada eje; las <b>mixtas</b> (fₓᵧ, fᵧₓ) miden cómo la pendiente en una dirección cambia al movernos en la otra (la “torsión” de la superficie).</p>
+        <div class="callout key"><span class="ico">🔑</span><span><b>Teorema de Clairaut (Schwarz):</b> si fₓᵧ y fᵧₓ son continuas en una región abierta, entonces <b>fₓᵧ = fᵧₓ</b>. El orden de derivación no importa. Verifícalo con el comprobador de la derecha.</span></div>
+        <div class="callout idea"><span class="ico">💡</span><span>Las segundas derivadas alimentan la <b>matriz Hessiana</b>, clave para clasificar máximos, mínimos y puntos de silla en optimización — el siguiente capítulo del curso.</span></div>
+      </div>
+      <div>
+        <h3>Comprobador simbólico de Clairaut</h3>
+        <div class="controls" style="flex-direction:column;align-items:stretch">
+          <div class="ctrl" style="min-width:100%">
+            <label for="t2-func">Escribe f(x,y) o elige un ejemplo</label>
+            <input type="text" id="t2-func" value="x^3*y^2 + sin(x*y)">
+          </div>
+          <div class="chips">
+            <button class="chip" onclick="setT2('x^3*y^2 + sin(x*y)')">x³y² + sin(xy)</button>
+            <button class="chip" onclick="setT2('exp(x*y)')">e^(xy)</button>
+            <button class="chip" onclick="setT2('x^2*y - y^3 + x*y^4')">x²y − y³ + xy⁴</button>
+            <button class="chip" onclick="setT2('log(x^2 + y^2)')">ln(x²+y²)</button>
+          </div>
+          <button class="btn primary" onclick="runClairaut()">Calcular las 4 segundas derivadas</button>
+        </div>
+        <div class="results-grid" id="t2-results" style="display:none">
+          <div class="res"><div class="lbl">fₓₓ</div><div class="val" id="t2-fxx"></div></div>
+          <div class="res"><div class="lbl">fᵧᵧ</div><div class="val" id="t2-fyy"></div></div>
+          <div class="res"><div class="lbl">fₓᵧ</div><div class="val" id="t2-fxy"></div></div>
+          <div class="res"><div class="lbl">fᵧₓ</div><div class="val" id="t2-fyx"></div></div>
+        </div>
+        <div id="t2-verdict"></div>
+        <div class="err" id="t2-err"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. GRADIENTE -->
+  <div class="card">
+    <span class="kicker">Concepto 3</span>
+    <h2>El gradiente: la brújula de la superficie</h2>
+    <div class="grid2">
+      <div>
+        <p>El <b>vector gradiente</b> reúne las dos derivadas parciales en un solo objeto:</p>
+        <div class="formula">∇f(x,y) = ( ∂f/∂x , ∂f/∂y )</div>
+        <p>Tres propiedades lo convierten en la herramienta central del capítulo:</p>
+        <p><b>1. Dirección de máximo crecimiento.</b> ∇f(a,b) apunta hacia donde f crece más rápido desde (a,b).</p>
+        <p><b>2. Magnitud = tasa máxima.</b> |∇f(a,b)| es el valor de esa tasa máxima de cambio.</p>
+        <p><b>3. Perpendicularidad.</b> ∇f(a,b) es <b>ortogonal</b> a la curva de nivel de f que pasa por (a,b).</p>
+        <div class="callout key"><span class="ico">🔑</span><span>En el mapa de la derecha, observa que <b>cada flecha cruza las curvas de nivel en ángulo recto</b> y que las flechas son más largas donde las curvas están más juntas (mayor pendiente). Esa es toda la geometría del gradiente en una sola imagen.</span></div>
+        <div class="callout idea"><span class="ico">💡</span><span><b>Aplicaciones:</b> descenso de gradiente en machine learning (moverse en −∇f para minimizar), flujo de calor (el calor fluye en −∇T) y navegación en terreno (la línea de máxima pendiente).</span></div>
+      </div>
+      <div>
+        <div class="controls">
+          <div class="ctrl">
+            <label for="t3-func">Función</label>
+            <select id="t3-func">
+              <option value="x^2 + y^2">x² + y²</option>
+              <option value="x^2 - y^2">x² − y²</option>
+              <option value="x*y">x·y</option>
+              <option value="sin(x) + cos(y)">sin(x) + cos(y)</option>
+            </select>
+          </div>
+        </div>
+        <div id="plot-t3" class="plot"></div>
+        <p class="plot-caption">Campo de gradiente (flechas) sobre curvas de nivel. Cambia la función y verifica las tres propiedades.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. DERIVADA DIRECCIONAL -->
+  <div class="card">
+    <span class="kicker">Concepto 4</span>
+    <h2>Derivada direccional: cambiar en cualquier dirección</h2>
+    <div class="grid2">
+      <div>
+        <p>Las parciales miden el cambio solo a lo largo de los ejes. La <b>derivada direccional</b> generaliza: mide la tasa de cambio de f en la dirección de un <b>vector unitario</b> u = (cos θ, sin θ):</p>
+        <div class="formula">D<sub>u</sub>f(a,b) = ∇f(a,b) · u = fₓ(a,b)·cos θ + fᵧ(a,b)·sin θ</div>
+        <p>Como D<sub>u</sub>f = |∇f| cos φ (con φ el ángulo entre ∇f y u), se deducen los tres casos extremos:</p>
+        <div class="formula">máx D<sub>u</sub>f = |∇f|  (u ∥ ∇f)&nbsp;&nbsp;·&nbsp;&nbsp;mín D<sub>u</sub>f = −|∇f|&nbsp;&nbsp;·&nbsp;&nbsp;D<sub>u</sub>f = 0  (u ⊥ ∇f)</div>
+        <div class="callout warn"><span class="ico">⚠️</span><span><b>Error frecuente:</b> aplicar la fórmula con un vector <b>no unitario</b>. Si la dirección viene dada por v, primero normaliza: u = v/|v|. Olvidarlo escala el resultado y es la causa #1 de respuestas incorrectas en parciales.</span></div>
+        <div class="callout key"><span class="ico">🔑</span><span>En el experimento de la derecha, gira θ y observa la curva D<sub>u</sub>f(θ): es una <b>cosenoide</b> cuyo máximo ocurre exactamente cuando u apunta como el gradiente. Girar el vector no cambia el punto — solo la dirección en que “caminas”.</span></div>
+      </div>
+      <div>
+        <div class="controls">
+          <div class="ctrl">
+            <label for="t4-theta">Dirección θ (grados)</label>
+            <input type="range" id="t4-theta" min="0" max="360" step="1" value="30">
+            <output id="t4-theta-out">θ = 30°</output>
+          </div>
+          <div class="ctrl" style="max-width:200px">
+            <label>Punto fijo</label>
+            <output class="mono" style="color:var(--ink)">P = (1, 0.8) · f = x² + y²</output>
+          </div>
+        </div>
+        <div id="plot-t4a" class="plot short"></div>
+        <div id="plot-t4b" class="plot short" style="margin-top:14px"></div>
+        <p class="plot-caption">Arriba: curvas de nivel con ∇f (magenta) y u (cian). Abajo: D<sub>u</sub>f en función de θ — el punto marca tu dirección actual. Valor actual: <span class="mono" id="t4-val" style="color:var(--pink)">D_u f = …</span></p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+<!-- ================= TAB: PASO A PASO ================= -->
+<section id="tab-paso" class="tab-panel" role="tabpanel">
+<div class="wrap">
+
+  <div class="card">
+    <span class="kicker">Procedimiento guiado</span>
+    <h2>🪜 Deriva Paso a Paso</h2>
+    <p>Escribe cualquier función f(x, y): el sistema la <b>descompone término a término</b>, identifica la regla de derivación que aplica en cada uno y construye el resultado revelando <b>un paso a la vez</b>. Elige qué quieres derivar:</p>
+
+    <div class="chips" id="paso-modes">
+      <button class="chip active" data-m="px" onclick="pasoMode('px')">∂f/∂x</button>
+      <button class="chip" data-m="py" onclick="pasoMode('py')">∂f/∂y</button>
+      <button class="chip" data-m="sup" onclick="pasoMode('sup')">Orden superior</button>
+      <button class="chip" data-m="grad" onclick="pasoMode('grad')">Gradiente ∇f</button>
+      <button class="chip" data-m="dir" onclick="pasoMode('dir')">Derivada direccional D<sub>u</sub>f</button>
+    </div>
+
+    <div class="controls" style="align-items:flex-end">
+      <div class="ctrl" style="flex:2;min-width:240px">
+        <label for="paso-func">Función f(x, y)</label>
+        <input type="text" id="paso-func" value="x^3*y^2 - 4*x*y + sin(x*y)">
+      </div>
+      <div class="ctrl" id="paso-extra-order" style="max-width:190px;display:none">
+        <label for="paso-order">Segunda derivada</label>
+        <select id="paso-order">
+          <option value="xx">fₓₓ = ∂²f/∂x²</option>
+          <option value="yy">fᵧᵧ = ∂²f/∂y²</option>
+          <option value="xy">fₓᵧ = ∂²f/∂y∂x</option>
+          <option value="yx">fᵧₓ = ∂²f/∂x∂y</option>
+        </select>
+      </div>
+      <div class="ctrl" id="paso-extra-a" style="max-width:110px;display:none">
+        <label for="paso-a">a</label>
+        <input type="number" id="paso-a" value="1" step="0.1">
+      </div>
+      <div class="ctrl" id="paso-extra-b" style="max-width:110px;display:none">
+        <label for="paso-b">b</label>
+        <input type="number" id="paso-b" value="1" step="0.1">
+      </div>
+      <div class="ctrl" id="paso-extra-v1" style="max-width:120px;display:none">
+        <label for="paso-v1">v₁ (dirección)</label>
+        <input type="number" id="paso-v1" value="3" step="0.1">
+      </div>
+      <div class="ctrl" id="paso-extra-v2" style="max-width:120px;display:none">
+        <label for="paso-v2">v₂ (dirección)</label>
+        <input type="number" id="paso-v2" value="4" step="0.1">
+      </div>
+    </div>
+    <div class="chips">
+      <span style="color:var(--muted);font-size:.82rem;align-self:center">Ejemplos:</span>
+      <button class="chip" onclick="setPaso('x^3*y^2 - 4*x*y + sin(x*y)')">x³y² − 4xy + sin(xy)</button>
+      <button class="chip" onclick="setPaso('exp(x*y) + x^2')">e^(xy) + x²</button>
+      <button class="chip" onclick="setPaso('log(x^2 + y^2)')">ln(x²+y²)</button>
+      <button class="chip" onclick="setPaso('x^2*cos(y) - y^3')">x²cos(y) − y³</button>
+      <button class="chip" onclick="setPaso('sqrt(x^2 + y^2)')">√(x²+y²)</button>
+    </div>
+    <button class="btn primary" onclick="generatePaso()">🪜 Generar paso a paso</button>
+    <div class="err" id="paso-err"></div>
+  </div>
+
+  <div class="card" id="paso-output" style="display:none">
+    <h2 id="paso-title"></h2>
+    <div id="paso-steps"></div>
+    <div class="paso-nav">
+      <button class="btn primary" id="paso-next" onclick="pasoNext()">Revelar siguiente paso →</button>
+      <button class="btn ghost" onclick="pasoAll()">Mostrar todos los pasos</button>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ================= TAB 2: LABORATORIO ================= -->
+<section id="tab-lab" class="tab-panel" role="tabpanel">
+<div class="wrap">
+
+  <div class="card">
+    <span class="kicker">Experimenta</span>
+    <h2>🧪 Laboratorio virtual de derivación multivariada</h2>
+    <p>Define tu propia función, elige un punto y una dirección. El laboratorio deriva <b>simbólicamente</b>, evalúa, grafica la superficie y el mapa de nivel, y te devuelve una <b>lectura interpretativa en tiempo real</b> de cada resultado.</p>
+
+    <div class="controls" style="align-items:flex-end">
+      <div class="ctrl" style="flex:2;min-width:240px">
+        <label for="lab-func">Función f(x, y) — sintaxis: x^2, sin(x), exp(x*y), log(x), sqrt(x)</label>
+        <input type="text" id="lab-func" value="x^2*y - y^3/3">
+      </div>
+      <div class="ctrl" style="max-width:120px">
+        <label for="lab-a">a</label>
+        <input type="number" id="lab-a" value="1" step="0.1">
+      </div>
+      <div class="ctrl" style="max-width:120px">
+        <label for="lab-b">b</label>
+        <input type="number" id="lab-b" value="1" step="0.1">
+      </div>
+      <div class="ctrl" style="max-width:170px">
+        <label for="lab-theta">Dirección θ (grados)</label>
+        <input type="number" id="lab-theta" value="45" step="1">
+      </div>
+    </div>
+    <div class="chips">
+      <span style="color:var(--muted);font-size:.82rem;align-self:center">Prueba con:</span>
+      <button class="chip" onclick="setLab('x^2*y - y^3/3',1,1,45)">x²y − y³/3</button>
+      <button class="chip" onclick="setLab('exp(-(x^2+y^2)/2)*5',0.8,-0.6,120)">campana gaussiana</button>
+      <button class="chip" onclick="setLab('sin(x)*cos(y)',1.2,0.5,60)">sin(x)cos(y)</button>
+      <button class="chip" onclick="setLab('x^2 - y^2',1,-1,30)">silla de montar</button>
+      <button class="chip" onclick="setLab('log(x^2+y^2+1)*3',1.5,1,200)">meseta logarítmica</button>
+    </div>
+
+    <div class="predict" id="lab-predict">
+      <span style="color:var(--muted);font-size:.9rem"><b style="color:var(--amber)">🎲 Reto antes de calcular:</b> ¿qué signo tendrá D<sub>u</sub>f en ese punto y dirección?</span>
+      <button class="pbtn" data-p="pos" onclick="predict('pos')">Positiva ↗</button>
+      <button class="pbtn" data-p="neg" onclick="predict('neg')">Negativa ↘</button>
+      <button class="pbtn" data-p="zero" onclick="predict('zero')">Cero →</button>
+      <span id="predict-msg" class="mono" style="font-size:.85rem"></span>
+    </div>
+
+    <button class="btn primary" onclick="runLab()">⚡ Ejecutar experimento</button>
+    <div class="err" id="lab-err"></div>
+  </div>
+
+  <div class="card" id="lab-output" style="display:none">
+    <h2>Resultados del experimento</h2>
+    <div class="results-grid">
+      <div class="res"><div class="lbl">∂f/∂x (simbólica)</div><div class="val" id="r-fx"></div></div>
+      <div class="res"><div class="lbl">∂f/∂y (simbólica)</div><div class="val" id="r-fy"></div></div>
+      <div class="res"><div class="lbl">∂f/∂x en (a,b)</div><div class="val" id="r-fxv"></div></div>
+      <div class="res"><div class="lbl">∂f/∂y en (a,b)</div><div class="val" id="r-fyv"></div></div>
+      <div class="res"><div class="lbl">∇f(a,b)</div><div class="val" id="r-grad"></div></div>
+      <div class="res"><div class="lbl">|∇f(a,b)| (tasa máxima)</div><div class="val big" id="r-mag"></div></div>
+      <div class="res"><div class="lbl">D<sub>u</sub>f(a,b) con θ</div><div class="val big" id="r-duf"></div></div>
+      <div class="res"><div class="lbl">Dirección de máx. crecimiento</div><div class="val" id="r-dir"></div></div>
+      <div class="res"><div class="lbl">fₓₓ en (a,b)</div><div class="val" id="r-fxx"></div></div>
+      <div class="res"><div class="lbl">fᵧᵧ en (a,b)</div><div class="val" id="r-fyy"></div></div>
+      <div class="res"><div class="lbl">fₓᵧ = fᵧₓ en (a,b)</div><div class="val" id="r-fxy"></div></div>
+      <div class="res"><div class="lbl">f(a,b)</div><div class="val" id="r-fab"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <div id="plot-lab3d" class="plot tall"></div>
+        <p class="plot-caption">Superficie con el punto P (esfera magenta). Rota, acerca y explora.</p>
+      </div>
+      <div>
+        <div id="plot-lab2d" class="plot tall"></div>
+        <p class="plot-caption">Curvas de nivel: ∇f (magenta) y tu dirección u (cian) desde P.</p>
+      </div>
+    </div>
+
+    <div class="feedback-live">
+      <h4>📡 Retroalimentación en tiempo real</h4>
+      <ul id="lab-feedback"></ul>
+    </div>
+    <div class="tipbox" id="lab-tip"></div>
+  </div>
+
+</div>
+</section>
+
+<!-- ================= TAB 3: IFA ================= -->
+<section id="tab-ifa" class="tab-panel" role="tabpanel">
+<div class="wrap">
+
+  <!-- Pantalla de inicio -->
+  <div class="card ifa-hero" id="ifa-start">
+    <span class="kicker">Evaluación por competencias</span>
+    <h2>🎯 Reto IFA: Interpreta · Formula · Argumenta</h2>
+    <p style="max-width:680px;margin:0 auto;color:var(--muted)">15 ejercicios alineados con las competencias Saber (ICFES). Recibirás retroalimentación inmediata en cada pregunta. Con <b style="color:var(--green)">9 o más aciertos</b> obtienes tu certificado descargable.</p>
+    <div class="comp-badges">
+      <div class="comp-badge i"><div class="cb-title">Interpreta</div><p>Lee y da significado a derivadas, gradientes y gráficas en contexto.</p></div>
+      <div class="comp-badge f"><div class="cb-title">Formula</div><p>Plantea y ejecuta el cálculo correcto: parciales, ∇f y D<sub>u</sub>f.</p></div>
+      <div class="comp-badge a"><div class="cb-title">Argumenta</div><p>Justifica, valida o refuta afirmaciones con propiedades y teoremas.</p></div>
+    </div>
+    <div class="name-row">
+      <input type="text" id="student-name" placeholder="Escribe tu nombre completo" aria-label="Nombre del estudiante">
+      <button class="btn primary" onclick="startIFA()">Iniciar el reto →</button>
+    </div>
+    <p id="name-err" class="err" style="text-align:center"></p>
+  </div>
+
+  <!-- Pantalla de preguntas -->
+  <div id="ifa-quiz" style="display:none">
+    <div class="progress-wrap">
+      <span class="score-pill" id="ifa-counter">Pregunta 1 / 15</span>
+      <div class="progress-bar"><div class="progress-fill" id="ifa-progress"></div></div>
+      <span class="score-pill">✔ <span id="ifa-score">0</span> aciertos</span>
+    </div>
+    <div class="card" id="ifa-qcard">
+      <span class="q-comp-tag" id="q-tag"></span>
+      <div class="q-context" id="q-context"></div>
+      <p class="q-text" id="q-text"></p>
+      <div class="options" id="q-options"></div>
+      <div class="q-feedback" id="q-feedback"></div>
+      <div class="q-nav"><button class="btn primary" id="q-next" style="display:none" onclick="nextQuestion()">Siguiente →</button></div>
+    </div>
+  </div>
+
+  <!-- Pantalla de resultados -->
+  <div class="card ifa-hero" id="ifa-results" style="display:none">
+    <span class="kicker">Resultados</span>
+    <h2 id="res-title"></h2>
+    <div class="final-score" id="res-score"></div>
+    <div class="breakdown">
+      <div class="bd i"><div class="n" id="bd-i"></div><div class="l">Interpreta</div></div>
+      <div class="bd f"><div class="n" id="bd-f"></div><div class="l">Formula</div></div>
+      <div class="bd a"><div class="n" id="bd-a"></div><div class="l">Argumenta</div></div>
+    </div>
+    <p id="res-msg" style="max-width:640px;margin:0 auto 20px;color:var(--muted)"></p>
+    <div id="cert-zone" style="display:none">
+      <canvas id="certCanvas" width="1400" height="990"></canvas>
+      <div class="cert-actions">
+        <button class="btn primary" onclick="downloadCert()">⬇ Descargar certificado (PNG)</button>
+      </div>
+    </div>
+    <div class="cert-actions">
+      <button class="btn ghost" onclick="resetIFA()">↺ Intentar de nuevo</button>
+      <button class="btn ghost" onclick="switchTab('lab')">Volver al laboratorio</button>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<footer>
+  <div class="wrap">Laboratorio Interactivo de Cálculo Multivariado · Departamento de Ciencias Básicas · Creado por <b style="color:var(--ink)">Astrid Bolívar</b></div>
+</footer>
+<script>
+/* ============================================================
+   UTILIDADES GENERALES
+============================================================ */
+const PLOT_CFG = {displayModeBar:false, responsive:true};
+const DARK_LAYOUT = {
+  paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
+  font:{family:'IBM Plex Sans, sans-serif', color:'#C6CFF2', size:12},
+  margin:{l:50,r:20,t:30,b:45}
+};
+const SCENE_DARK = {
+  xaxis:{title:'x', gridcolor:'#27305C', zerolinecolor:'#3A4680', color:'#9AA7D9', backgroundcolor:'rgba(0,0,0,0)'},
+  yaxis:{title:'y', gridcolor:'#27305C', zerolinecolor:'#3A4680', color:'#9AA7D9', backgroundcolor:'rgba(0,0,0,0)'},
+  zaxis:{title:'z', gridcolor:'#27305C', zerolinecolor:'#3A4680', color:'#9AA7D9', backgroundcolor:'rgba(0,0,0,0)'}
+};
+const SURF_SCALE = [[0,'#0E7490'],[0.35,'#22D3EE'],[0.6,'#A78BFA'],[1,'#F472B6']];
+
+function linspace(a,b,n){const r=[];for(let i=0;i<n;i++)r.push(a+(b-a)*i/(n-1));return r;}
+
+function compileF(expr){
+  const node = math.parse(expr);
+  const f = node.compile();
+  const dx = math.derivative(node,'x');
+  const dy = math.derivative(node,'y');
+  return {
+    node, f,
+    fx: dx.compile(), fy: dy.compile(),
+    fxExpr: dx.toString(), fyExpr: dy.toString(),
+    fxx: math.derivative(dx,'x').compile(),
+    fyy: math.derivative(dy,'y').compile(),
+    fxy: math.derivative(dx,'y').compile(),
+    fxxExpr: math.derivative(dx,'x').toString(),
+    fyyExpr: math.derivative(dy,'y').toString(),
+    fxyExpr: math.derivative(dx,'y').toString()
+  };
+}
+function evalSafe(c,x,y){
+  try{ const v=c.evaluate({x,y}); return (typeof v==='number' && isFinite(v))? v : null; }
+  catch(e){ return null; }
+}
+function surfaceData(F, range=2.2, n=46){
+  const xs=linspace(-range,range,n), ys=linspace(-range,range,n);
+  const Z = ys.map(y=>xs.map(x=>{const v=evalSafe(F.f,x,y);return v===null?NaN:v;}));
+  return {xs,ys,Z};
+}
+function fmt(v,d=4){
+  if(v===null||!isFinite(v)) return '—';
+  return Math.abs(v)<1e-10 ? '0' : parseFloat(v.toFixed(d)).toString();
+}
+
+/* ============================================================
+   PESTAÑAS (inicialización perezosa de gráficas)
+============================================================ */
+const rendered = {teoria:false, lab:false, ifa:false};
+function switchTab(id){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    const on = b.dataset.tab===id;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',on);
+  });
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='teoria' && !rendered.teoria){ rendered.teoria=true; initTeoria(); }
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('#tab-'+id+' .plot').forEach(el=>{
+      if(el.data) Plotly.Plots.resize(el);
+    });
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ============================================================
+   TEORÍA 1 · Superficie + traza + tangente
+============================================================ */
+let T1F = null;
+function drawT1(){
+  const expr = document.getElementById('t1-func').value;
+  const a = parseFloat(document.getElementById('t1-a').value);
+  const b = parseFloat(document.getElementById('t1-b').value);
+  document.getElementById('t1-a-out').textContent = 'a = '+a.toFixed(1);
+  document.getElementById('t1-b-out').textContent = 'b = '+b.toFixed(1);
+  try{ T1F = compileF(expr); }catch(e){ return; }
+
+  const {xs,ys,Z} = surfaceData(T1F);
+  const traceX = linspace(-2.2,2.2,80);
+  const traceZ = traceX.map(x=>evalSafe(T1F.f,x,b));
+  const fab = evalSafe(T1F.f,a,b);
+  const slope = evalSafe(T1F.fx,a,b);
+  document.getElementById('t1-slope').textContent =
+    '∂f/∂x('+a.toFixed(1)+', '+b.toFixed(1)+') = '+fmt(slope);
+
+  const tX=[a-1,a+1], tZ=[fab-slope, fab+slope];
+
+  const data = [
+    {type:'surface', x:xs, y:ys, z:Z, colorscale:SURF_SCALE, opacity:.78, showscale:false,
+     contours:{z:{show:true,usecolormap:true,project:{z:true}}}},
+    {type:'scatter3d', mode:'lines', x:traceX, y:traceX.map(()=>b), z:traceZ,
+     line:{color:'#FBBF24',width:7}, name:'traza y=b'},
+    {type:'scatter3d', mode:'lines', x:tX, y:[b,b], z:tZ,
+     line:{color:'#F472B6',width:9}, name:'tangente'},
+    {type:'scatter3d', mode:'markers', x:[a], y:[b], z:[fab],
+     marker:{size:6,color:'#F472B6',line:{color:'#fff',width:2}}, name:'P'}
+  ];
+  Plotly.react('plot-t1', data, {
+    ...DARK_LAYOUT, showlegend:false,
+    scene:{...SCENE_DARK, camera:{eye:{x:1.5,y:-1.6,z:0.9}}},
+    margin:{l:0,r:0,t:0,b:0}
+  }, PLOT_CFG);
+}
+
+/* ============================================================
+   TEORÍA 2 · Comprobador de Clairaut
+============================================================ */
+function setT2(expr){
+  document.getElementById('t2-func').value = expr;
+  runClairaut();
+}
+function runClairaut(){
+  const errEl=document.getElementById('t2-err'); errEl.textContent='';
+  const verdict=document.getElementById('t2-verdict'); verdict.innerHTML='';
+  try{
+    const node = math.parse(document.getElementById('t2-func').value);
+    const dx = math.derivative(node,'x'), dy = math.derivative(node,'y');
+    const fxx = math.derivative(dx,'x'), fyy = math.derivative(dy,'y');
+    const fxy = math.derivative(dx,'y'), fyx = math.derivative(dy,'x');
+    document.getElementById('t2-results').style.display='grid';
+    document.getElementById('t2-fxx').textContent = fxx.toString();
+    document.getElementById('t2-fyy').textContent = fyy.toString();
+    document.getElementById('t2-fxy').textContent = fxy.toString();
+    document.getElementById('t2-fyx').textContent = fyx.toString();
+    const cfxy=fxy.compile(), cfyx=fyx.compile();
+    let equal=true;
+    for(const p of [[0.7,1.1],[-1.2,0.4],[1.5,-0.8],[0.3,0.3]]){
+      const A=evalSafe(cfxy,p[0],p[1]), B=evalSafe(cfyx,p[0],p[1]);
+      if(A!==null && B!==null && Math.abs(A-B)>1e-8){equal=false;break;}
+    }
+    verdict.innerHTML = equal
+      ? '<div class="callout key" style="margin-top:14px"><span class="ico">✅</span><span><b>Clairaut verificado:</b> fₓᵧ = fᵧₓ. Las derivadas mixtas coinciden (segundas derivadas continuas).</span></div>'
+      : '<div class="callout warn" style="margin-top:14px"><span class="ico">⚠️</span><span>Las mixtas difieren numéricamente: revisa el dominio o la continuidad de la función.</span></div>';
+  }catch(e){
+    document.getElementById('t2-results').style.display='none';
+    errEl.textContent='No pude interpretar la función. Revisa la sintaxis (ej: x^2*y + sin(x*y)).';
+  }
+}
+
+/* ============================================================
+   TEORÍA 3 · Campo de gradiente sobre curvas de nivel
+============================================================ */
+function drawT3(){
+  let F;
+  try{ F = compileF(document.getElementById('t3-func').value); }catch(e){ return; }
+  const {xs,ys,Z} = surfaceData(F, 2.2, 60);
+  const gx=[], gy=[];
+  const pts = linspace(-1.9,1.9,9);
+  for(const y of pts) for(const x of pts){
+    const u=evalSafe(F.fx,x,y), v=evalSafe(F.fy,x,y);
+    if(u===null||v===null) continue;
+    const m=Math.hypot(u,v)||1;
+    const s=0.16 + 0.14*Math.min(m/4,1);
+    const ex=x+ s*u/m*(0.5+Math.min(m,4)/4), ey=y+ s*v/m*(0.5+Math.min(m,4)/4);
+    gx.push(x,ex,null); gy.push(y,ey,null);
+    const ang=Math.atan2(ey-y,ex-x);
+    gx.push(ex, ex-0.07*Math.cos(ang-0.5), null, ex, ex-0.07*Math.cos(ang+0.5), null);
+    gy.push(ey, ey-0.07*Math.sin(ang-0.5), null, ey, ey-0.07*Math.sin(ang+0.5), null);
+  }
+  Plotly.react('plot-t3', [
+    {type:'contour', x:xs, y:ys, z:Z, colorscale:SURF_SCALE, showscale:false,
+     contours:{coloring:'lines'}, line:{width:1.6}},
+    {type:'scatter', mode:'lines', x:gx, y:gy, line:{color:'#F472B6',width:1.8}, hoverinfo:'skip'}
+  ], {
+    ...DARK_LAYOUT,
+    xaxis:{title:'x',gridcolor:'#27305C',zerolinecolor:'#3A4680',scaleanchor:'y'},
+    yaxis:{title:'y',gridcolor:'#27305C',zerolinecolor:'#3A4680'},
+    showlegend:false
+  }, PLOT_CFG);
+}
+
+/* ============================================================
+   TEORÍA 4 · Derivada direccional interactiva
+============================================================ */
+const T4 = {a:1, b:0.8, expr:'x^2 + y^2'};
+function drawT4(){
+  const F = compileF(T4.expr);
+  const th = parseFloat(document.getElementById('t4-theta').value);
+  document.getElementById('t4-theta-out').textContent = 'θ = '+th+'°';
+  const rad = th*Math.PI/180;
+  const fx = evalSafe(F.fx,T4.a,T4.b), fy = evalSafe(F.fy,T4.a,T4.b);
+  const duf = fx*Math.cos(rad)+fy*Math.sin(rad);
+  const mag = Math.hypot(fx,fy);
+  document.getElementById('t4-val').textContent = 'D_u f = '+fmt(duf,3)+'  (máx posible: '+fmt(mag,3)+')';
+
+  const {xs,ys,Z} = surfaceData(F, 2.4, 60);
+  const gm=Math.hypot(fx,fy)||1;
+  const gvx=[T4.a, T4.a+0.9*fx/gm], gvy=[T4.b, T4.b+0.9*fy/gm];
+  const uvx=[T4.a, T4.a+0.9*Math.cos(rad)], uvy=[T4.b, T4.b+0.9*Math.sin(rad)];
+  Plotly.react('plot-t4a', [
+    {type:'contour', x:xs, y:ys, z:Z, colorscale:SURF_SCALE, showscale:false,
+     contours:{coloring:'lines'}, line:{width:1.5}},
+    {type:'scatter', mode:'lines+markers', x:gvx, y:gvy,
+     line:{color:'#F472B6',width:4}, marker:{size:[0,9],symbol:'arrow',angleref:'previous',color:'#F472B6'}, name:'∇f'},
+    {type:'scatter', mode:'lines+markers', x:uvx, y:uvy,
+     line:{color:'#22D3EE',width:4}, marker:{size:[0,9],symbol:'arrow',angleref:'previous',color:'#22D3EE'}, name:'u'},
+    {type:'scatter', mode:'markers', x:[T4.a], y:[T4.b],
+     marker:{size:9,color:'#fff',line:{color:'#F472B6',width:2}}, name:'P'}
+  ], {
+    ...DARK_LAYOUT, showlegend:false,
+    xaxis:{title:'x',gridcolor:'#27305C',zerolinecolor:'#3A4680',scaleanchor:'y',range:[-2.4,2.4]},
+    yaxis:{title:'y',gridcolor:'#27305C',zerolinecolor:'#3A4680',range:[-2.4,2.4]}
+  }, PLOT_CFG);
+
+  const thetas = linspace(0,360,181);
+  const dufs = thetas.map(t=>fx*Math.cos(t*Math.PI/180)+fy*Math.sin(t*Math.PI/180));
+  Plotly.react('plot-t4b', [
+    {type:'scatter', mode:'lines', x:thetas, y:dufs, line:{color:'#A78BFA',width:3}, name:'D_u f(θ)'},
+    {type:'scatter', mode:'markers', x:[th], y:[duf],
+     marker:{size:11,color:'#22D3EE',line:{color:'#fff',width:2}}, name:'actual'},
+    {type:'scatter', mode:'lines', x:[0,360], y:[0,0], line:{color:'#3A4680',width:1,dash:'dot'}, hoverinfo:'skip'}
+  ], {
+    ...DARK_LAYOUT, showlegend:false,
+    xaxis:{title:'θ (grados)',gridcolor:'#27305C',range:[0,360],dtick:90},
+    yaxis:{title:'D_u f',gridcolor:'#27305C',zerolinecolor:'#3A4680'}
+  }, PLOT_CFG);
+}
+
+function initTeoria(){
+  drawT1(); drawT3(); drawT4(); runClairaut();
+}
+/* ============================================================
+   LABORATORIO VIRTUAL
+============================================================ */
+let userPrediction = null;
+function predict(p){
+  userPrediction = p;
+  document.querySelectorAll('#lab-predict .pbtn').forEach(b=>{
+    b.classList.remove('correct','wrong');
+    b.style.borderColor = b.dataset.p===p ? 'var(--amber)' : '';
+  });
+  document.getElementById('predict-msg').textContent = 'Predicción registrada. ¡Ejecuta y compruébala!';
+}
+function setLab(expr,a,b,th){
+  document.getElementById('lab-func').value=expr;
+  document.getElementById('lab-a').value=a;
+  document.getElementById('lab-b').value=b;
+  document.getElementById('lab-theta').value=th;
+  runLab();
+}
+
+function runLab(){
+  const errEl=document.getElementById('lab-err'); errEl.textContent='';
+  const expr=document.getElementById('lab-func').value.trim();
+  const a=parseFloat(document.getElementById('lab-a').value);
+  const b=parseFloat(document.getElementById('lab-b').value);
+  const th=parseFloat(document.getElementById('lab-theta').value);
+  if(!expr || isNaN(a)||isNaN(b)||isNaN(th)){ errEl.textContent='Completa función, punto (a,b) y dirección θ.'; return; }
+
+  let F;
+  try{ F=compileF(expr); }
+  catch(e){ errEl.textContent='No pude derivar la función. Revisa la sintaxis: usa x^2, x*y, sin(x), exp(x), log(x), sqrt(x).'; return; }
+
+  const fab=evalSafe(F.f,a,b);
+  const fx=evalSafe(F.fx,a,b), fy=evalSafe(F.fy,a,b);
+  if(fab===null||fx===null||fy===null){ errEl.textContent='La función o sus derivadas no están definidas en ('+a+', '+b+'). Prueba otro punto (¿división por cero o logaritmo de un no positivo?).'; return; }
+
+  const rad=th*Math.PI/180;
+  const duf=fx*Math.cos(rad)+fy*Math.sin(rad);
+  const mag=Math.hypot(fx,fy);
+  const dirDeg=(Math.atan2(fy,fx)*180/Math.PI+360)%360;
+  const fxx=evalSafe(F.fxx,a,b), fyy=evalSafe(F.fyy,a,b), fxy=evalSafe(F.fxy,a,b);
+
+  document.getElementById('lab-output').style.display='block';
+  document.getElementById('r-fx').textContent=F.fxExpr;
+  document.getElementById('r-fy').textContent=F.fyExpr;
+  document.getElementById('r-fxv').textContent=fmt(fx);
+  document.getElementById('r-fyv').textContent=fmt(fy);
+  document.getElementById('r-grad').textContent='( '+fmt(fx)+' , '+fmt(fy)+' )';
+  document.getElementById('r-mag').textContent=fmt(mag);
+  document.getElementById('r-duf').textContent=fmt(duf);
+  document.getElementById('r-dir').textContent = mag<1e-9 ? 'indefinida (∇f = 0)' : 'θ* = '+fmt(dirDeg,1)+'°';
+  document.getElementById('r-fxx').textContent=fmt(fxx);
+  document.getElementById('r-fyy').textContent=fmt(fyy);
+  document.getElementById('r-fxy').textContent=fmt(fxy);
+  document.getElementById('r-fab').textContent=fmt(fab);
+
+  /* --- Gráfica 3D --- */
+  const R=Math.max(2.2, Math.abs(a)+1.2, Math.abs(b)+1.2);
+  const xs=linspace(a-R,a+R,46), ys=linspace(b-R,b+R,46);
+  const Z=ys.map(y=>xs.map(x=>{const v=evalSafe(F.f,x,y);return v===null?NaN:v;}));
+  Plotly.react('plot-lab3d', [
+    {type:'surface', x:xs, y:ys, z:Z, colorscale:SURF_SCALE, opacity:.82, showscale:false,
+     contours:{z:{show:true,usecolormap:true,project:{z:true}}}},
+    {type:'scatter3d', mode:'markers', x:[a], y:[b], z:[fab],
+     marker:{size:7,color:'#F472B6',line:{color:'#fff',width:2}}}
+  ], {...DARK_LAYOUT, showlegend:false, scene:{...SCENE_DARK, camera:{eye:{x:1.5,y:-1.5,z:0.95}}}, margin:{l:0,r:0,t:0,b:0}}, PLOT_CFG);
+
+  /* --- Gráfica 2D: nivel + vectores --- */
+  const gm=mag||1;
+  const s=R*0.35;
+  const gvx=[a, a+s*fx/gm], gvy=[b, b+s*fy/gm];
+  const uvx=[a, a+s*Math.cos(rad)], uvy=[b, b+s*Math.sin(rad)];
+  const traces=[
+    {type:'contour', x:xs, y:ys, z:Z, colorscale:SURF_SCALE, showscale:false,
+     contours:{coloring:'lines'}, line:{width:1.5}},
+    {type:'scatter', mode:'lines+markers', x:uvx, y:uvy,
+     line:{color:'#22D3EE',width:4}, marker:{size:[0,10],symbol:'arrow',angleref:'previous',color:'#22D3EE'}, name:'u (tu dirección)'},
+    {type:'scatter', mode:'markers', x:[a], y:[b], marker:{size:10,color:'#fff',line:{color:'#F472B6',width:2}}, name:'P'}
+  ];
+  if(mag>1e-9){
+    traces.splice(1,0,{type:'scatter', mode:'lines+markers', x:gvx, y:gvy,
+     line:{color:'#F472B6',width:4}, marker:{size:[0,10],symbol:'arrow',angleref:'previous',color:'#F472B6'}, name:'∇f'});
+  }
+  Plotly.react('plot-lab2d', traces, {
+    ...DARK_LAYOUT, showlegend:true, legend:{orientation:'h',y:-0.15},
+    xaxis:{title:'x',gridcolor:'#27305C',zerolinecolor:'#3A4680',scaleanchor:'y'},
+    yaxis:{title:'y',gridcolor:'#27305C',zerolinecolor:'#3A4680'}
+  }, PLOT_CFG);
+
+  /* --- Retroalimentación interpretativa --- */
+  const fb=[];
+  fb.push('En P=('+fmt(a,2)+', '+fmt(b,2)+') la superficie está a altura f(a,b) = <b>'+fmt(fab)+'</b>.');
+  fb.push('∂f/∂x = '+fmt(fx)+': moviéndote en x⁺, f '+(Math.abs(fx)<1e-9?'no cambia (dirección plana)':(fx>0?'<b>crece</b>':'<b>decrece</b>')+' a razón de '+fmt(Math.abs(fx))+' unidades de f por unidad de x')+'.');
+  fb.push('∂f/∂y = '+fmt(fy)+': moviéndote en y⁺, f '+(Math.abs(fy)<1e-9?'no cambia':(fy>0?'<b>crece</b>':'<b>decrece</b>')+' a razón de '+fmt(Math.abs(fy)))+'.');
+  if(mag<1e-9){
+    fb.push('⚠ ∇f(a,b) = (0,0): <b>P es un punto crítico</b>. Toda derivada direccional vale 0 allí; es candidato a máximo, mínimo o punto de silla (mira fₓₓ, fᵧᵧ y fₓᵧ).');
+  }else{
+    fb.push('El gradiente apunta hacia θ* = '+fmt(dirDeg,1)+'°: esa es la dirección de <b>máximo crecimiento</b>, con tasa |∇f| = '+fmt(mag)+'.');
+    const ratio=duf/mag;
+    if(Math.abs(ratio)>0.999) fb.push('Tu dirección u está '+(ratio>0?'<b>alineada con ∇f</b>: obtuviste la tasa máxima posible':'<b>opuesta a ∇f</b>: obtuviste el descenso más rápido')+'.');
+    else if(Math.abs(duf)<1e-6*Math.max(1,mag)) fb.push('D<sub>u</sub>f ≈ 0: tu dirección es <b>tangente a la curva de nivel</b> — caminas “bordeando la montaña” sin subir ni bajar.');
+    else fb.push('D<sub>u</sub>f = '+fmt(duf)+' = |∇f|·cos φ, con φ = '+fmt(Math.acos(Math.max(-1,Math.min(1,ratio)))*180/Math.PI,1)+'° entre u y ∇f. Estás aprovechando el '+fmt(Math.abs(ratio)*100,1)+'% de la tasa máxima.');
+  }
+  if(fxx!==null&&fyy!==null&&fxy!==null){
+    const D=fxx*fyy-fxy*fxy;
+    if(mag<1e-9){
+      if(D>0&&fxx>0) fb.push('Criterio de la segunda derivada: D = '+fmt(D)+' > 0 y fₓₓ > 0 → <b>mínimo local</b>.');
+      else if(D>0&&fxx<0) fb.push('Criterio de la segunda derivada: D = '+fmt(D)+' > 0 y fₓₓ < 0 → <b>máximo local</b>.');
+      else if(D<0) fb.push('Criterio de la segunda derivada: D = '+fmt(D)+' < 0 → <b>punto de silla</b>.');
+    }
+  }
+  document.getElementById('lab-feedback').innerHTML=fb.map(t=>'<li>'+t+'</li>').join('');
+
+  /* --- Verificación de la predicción --- */
+  if(userPrediction){
+    const actual = Math.abs(duf)<1e-6 ? 'zero' : (duf>0?'pos':'neg');
+    const hit = userPrediction===actual;
+    document.querySelectorAll('#lab-predict .pbtn').forEach(btn=>{
+      btn.classList.remove('correct','wrong');
+      if(btn.dataset.p===userPrediction) btn.classList.add(hit?'correct':'wrong');
+      if(!hit && btn.dataset.p===actual) btn.classList.add('correct');
+    });
+    document.getElementById('predict-msg').textContent = hit
+      ? '✔ ¡Predicción correcta! Tu intuición geométrica está afinada.'
+      : '✘ El signo real era '+(actual==='pos'?'positivo':actual==='neg'?'negativo':'cero')+'. Compara el ángulo entre u y ∇f en la gráfica.';
+    userPrediction=null;
+  }
+
+  /* --- Tips dinámicos --- */
+  const tips=[
+    '<b>Tip:</b> antes de calcular D<sub>u</sub>f verifica siempre que u sea unitario: si te dan v = (3,4), usa u = (3/5, 4/5).',
+    '<b>Tip:</b> las curvas de nivel muy juntas indican |∇f| grande. Úsalo para estimar dónde la superficie es más empinada sin derivar.',
+    '<b>Tip:</b> para memorizar la fórmula: D<sub>u</sub>f = ∇f · u es un <i>producto punto</i> — proyecta el gradiente sobre tu dirección.',
+    '<b>Tip:</b> deriva parcialmente “congelando” la otra variable: en ∂/∂x, trata y exactamente como tratarías al número 5.',
+    '<b>Tip:</b> si ∇f = 0 en un punto, clasifícalo con D = fₓₓ·fᵧᵧ − (fₓᵧ)². Este laboratorio ya te muestra las tres segundas derivadas.',
+    '<b>Tip:</b> mover u en dirección perpendicular a ∇f mantiene f constante — así se trazan rutas de “altura constante” en topografía y señales de potencia constante en telecomunicaciones.'
+  ];
+  document.getElementById('lab-tip').innerHTML='💡 '+tips[Math.floor(Math.random()*tips.length)];
+
+  requestAnimationFrame(()=>{
+    Plotly.Plots.resize(document.getElementById('plot-lab3d'));
+    Plotly.Plots.resize(document.getElementById('plot-lab2d'));
+  });
+}
+/* ============================================================
+   EVALUACIÓN IFA · 15 ejercicios
+   comp: I = Interpreta, F = Formula, A = Argumenta
+============================================================ */
+const IFA_QUESTIONS = [
+{comp:'I', ctx:'Una placa metálica tiene temperatura T(x,y) en °C, con x, y en cm. En el punto (2, 1) se sabe que ∂T/∂x(2,1) = −3.',
+ q:'¿Cuál es la interpretación correcta de este valor?',
+ opts:['La temperatura en (2,1) es −3 °C.',
+       'Al desplazarse desde (2,1) en la dirección x positiva, la temperatura disminuye aproximadamente 3 °C por cada cm.',
+       'La temperatura disminuye 3 °C en cualquier dirección desde (2,1).',
+       'La placa se enfría 3 °C por segundo en el punto (2,1).'],
+ ans:1,
+ fb:'∂T/∂x mide la razón de cambio de T únicamente en la dirección x, con unidades °C/cm. No es el valor de T, no aplica a todas las direcciones y no involucra el tiempo.'},
+
+{comp:'I', ctx:'En un mapa de curvas de nivel de f(x,y), el vector ∇f(P) se dibuja en un punto P de una de las curvas.',
+ q:'¿Qué relación geométrica debe cumplirse siempre?',
+ opts:['∇f(P) es tangente a la curva de nivel que pasa por P.',
+       '∇f(P) apunta siempre hacia el origen.',
+       '∇f(P) es perpendicular a la curva de nivel que pasa por P y apunta hacia niveles mayores.',
+       '∇f(P) tiene siempre magnitud 1.'],
+ ans:2,
+ fb:'Propiedad fundamental: el gradiente es ortogonal a las curvas de nivel y señala la dirección donde f crece. Su magnitud es la tasa máxima de cambio (no necesariamente 1).'},
+
+{comp:'I', ctx:'Para cierta función diferenciable se encontró que ∇f(a,b) = (0, 0).',
+ q:'¿Qué puede concluirse sobre las derivadas direccionales de f en (a,b)?',
+ opts:['Solo D_u f = 0 en las direcciones de los ejes.',
+       'D_u f(a,b) = 0 para toda dirección unitaria u: (a,b) es un punto crítico.',
+       'La derivada direccional es máxima en (a,b).',
+       'No puede calcularse ninguna derivada direccional.'],
+ ans:1,
+ fb:'Como D_u f = ∇f · u, si ∇f = (0,0) el producto punto es 0 sin importar u. El punto es crítico: candidato a máximo, mínimo o silla.'},
+
+{comp:'I', ctx:'Se sabe que |∇f(1,2)| = 5 para una función diferenciable f.',
+ q:'¿Cuál es la máxima tasa de cambio de f en el punto (1,2) y en qué dirección ocurre?',
+ opts:['Es 5, y ocurre en la dirección del vector ∇f(1,2).',
+       'Es 25, en la dirección del eje x.',
+       'Es 5, en cualquier dirección.',
+       'No puede conocerse sin la fórmula de f.'],
+ ans:0,
+ fb:'D_u f = |∇f| cos φ alcanza su máximo cuando φ = 0, es decir cuando u apunta como ∇f, y ese máximo vale exactamente |∇f| = 5.'},
+
+{comp:'I', ctx:'La producción de una empresa se modela con P(K, L), donde K es capital invertido y L horas de trabajo. Se calcula ∂P/∂L(K₀, L₀) = 12 unidades por hora.',
+ q:'En términos económicos, este resultado indica que:',
+ opts:['La empresa produce 12 unidades en total.',
+       'Aumentar el capital en 1 unidad eleva la producción en 12 unidades.',
+       'Con el capital fijo en K₀, una hora adicional de trabajo aumenta la producción en aproximadamente 12 unidades: la productividad marginal del trabajo.',
+       'La producción disminuye si se trabaja más de L₀ horas.'],
+ ans:2,
+ fb:'La derivada parcial respecto a L mantiene K constante y mide el efecto marginal del trabajo: es la productividad marginal, concepto central en microeconomía.'},
+
+{comp:'F', ctx:'Sea f(x, y) = x³y² + 2y.',
+ q:'Calcula ∂f/∂x.',
+ opts:['3x²y² + 2', '3x²y²', 'x³·2y + 2', '3x²y² + 2y'],
+ ans:1,
+ fb:'Al derivar respecto a x, y se trata como constante: ∂(x³y²)/∂x = 3x²y², y ∂(2y)/∂x = 0. Resultado: 3x²y². Las otras opciones derivan mal el término 2y o mezclan variables.'},
+
+{comp:'F', ctx:'Sea f(x, y) = e^(xy).',
+ q:'Calcula la derivada mixta ∂²f/∂y∂x (primero respecto a x, luego respecto a y).',
+ opts:['e^(xy)', 'xy·e^(xy)', 'e^(xy)(1 + xy)', 'y²·e^(xy)'],
+ ans:2,
+ fb:'∂f/∂x = y·e^(xy). Luego, derivando respecto a y con regla del producto: e^(xy) + y·x·e^(xy) = e^(xy)(1 + xy). Verifica con Clairaut: derivando en el otro orden se obtiene lo mismo.'},
+
+{comp:'F', ctx:'Sea f(x, y) = x² + 3xy − y².',
+ q:'Calcula el vector gradiente ∇f en el punto (1, 2).',
+ opts:['(8, −1)', '(2, −4)', '(5, 1)', '(8, 7)'],
+ ans:0,
+ fb:'∇f = (2x + 3y, 3x − 2y). En (1,2): (2 + 6, 3 − 4) = (8, −1). El error típico es olvidar el término cruzado 3xy en alguna de las dos componentes.'},
+
+{comp:'F', ctx:'Se tiene ∇f(a,b) = (2, −1) y se pide la derivada direccional en la dirección del vector v = (3, 4).',
+ q:'¿Cuál es el valor correcto de D_u f(a,b)?',
+ opts:['2', '2/5', '10', '−2/5'],
+ ans:1,
+ fb:'Primero se normaliza: |v| = 5, u = (3/5, 4/5). Luego D_u f = (2)(3/5) + (−1)(4/5) = 6/5 − 4/5 = 2/5. Responder 2 (opción a) es el error clásico de no normalizar v.'},
+
+{comp:'F', ctx:'Sea f(x, y) = ln(x² + y²), definida fuera del origen.',
+ q:'Calcula ∂f/∂x.',
+ opts:['1/(x² + y²)', '2x/(x² + y²)', '2x·ln(x² + y²)', '1/(2x)'],
+ ans:1,
+ fb:'Regla de la cadena: la derivada de ln(u) es u′/u con u = x² + y², y ∂u/∂x = 2x. Por tanto ∂f/∂x = 2x/(x² + y²).'},
+
+{comp:'A', ctx:'Un estudiante afirma: "Para cualquier polinomio f(x,y) se cumple f_xy = f_yx, así que nunca hace falta verificarlo".',
+ q:'¿Cuál es la evaluación correcta de esta afirmación?',
+ opts:['Es falsa: las mixtas de un polinomio casi nunca coinciden.',
+       'Es verdadera para polinomios, porque sus segundas derivadas son continuas en todo el plano (teorema de Clairaut), pero la igualdad puede fallar en funciones cuyas mixtas no son continuas.',
+       'Es verdadera para toda función imaginable, sin excepción.',
+       'Es falsa: Clairaut solo aplica a funciones de una variable.'],
+ ans:1,
+ fb:'Clairaut garantiza f_xy = f_yx cuando ambas son continuas — siempre cierto en polinomios. Pero existen contraejemplos clásicos (con mixtas discontinuas en un punto) donde la igualdad falla, así que la hipótesis de continuidad no es decorativa.'},
+
+{comp:'A', ctx:'Una excursionista está en la ladera de una montaña cuya altura es z = f(x, y) y quiere descender lo más rápido posible.',
+ q:'¿Qué dirección debe tomar y por qué?',
+ opts:['La dirección de ∇f, porque el gradiente siempre indica el camino a seguir.',
+       'La dirección −∇f, porque D_u f = |∇f|cos φ es mínima (= −|∇f|) cuando u es opuesta al gradiente.',
+       'Una dirección perpendicular a ∇f, para no gastar energía.',
+       'La dirección del eje y negativo, porque "bajar" corresponde a y decreciente.'],
+ ans:1,
+ fb:'El mínimo de D_u f = |∇f|cos φ se alcanza en φ = 180°, es decir u = −∇f/|∇f|, con valor −|∇f|: el descenso más pronunciado. Perpendicular al gradiente mantendría la altura constante, y los ejes coordenados no tienen ningún papel privilegiado.'},
+
+{comp:'A', ctx:'Se comprueba que D_u f(a,b) = 0 para UNA dirección unitaria u específica.',
+ q:'Un compañero concluye que f es constante cerca de (a,b). ¿Es válido el argumento?',
+ opts:['Sí: si la derivada direccional es cero, la función no cambia.',
+       'No: solo significa que f no cambia instantáneamente en esa dirección particular; u es tangente a la curva de nivel, pero f puede variar en otras direcciones.',
+       'Sí, siempre que u sea unitario.',
+       'No puede saberse sin calcular f_xx.'],
+ ans:1,
+ fb:'D_u f = 0 en una sola dirección indica que u apunta a lo largo de la curva de nivel. Para concluir que f es localmente constante se necesitaría D_u f = 0 en TODAS las direcciones (∇f = 0 en una vecindad).'},
+
+{comp:'A', ctx:'Afirmación: "Si f_x(a,b) y f_y(a,b) existen, entonces f es continua en (a,b)".',
+ q:'¿Qué puede decirse de esta afirmación?',
+ opts:['Es verdadera: la existencia de derivadas siempre implica continuidad, como en una variable.',
+       'Es falsa: la existencia de las dos parciales solo controla el comportamiento a lo largo de los ejes; existen funciones con ambas parciales en un punto que ni siquiera son continuas allí. La diferenciabilidad, no la existencia de parciales, garantiza continuidad.',
+       'Es verdadera solo para funciones positivas.',
+       'Es falsa porque las derivadas parciales nunca existen en puntos de discontinuidad.'],
+ ans:1,
+ fb:'Contraste clave con el cálculo de una variable: las parciales solo miran dos direcciones. El contraejemplo clásico f(x,y) = xy/(x²+y²) (con f(0,0)=0) tiene ambas parciales en el origen pero no es continua allí. La condición fuerte es la diferenciabilidad.'},
+
+{comp:'A', ctx:'En telecomunicaciones, la potencia de una señal en una zona se modela con S(x, y). Un técnico debe caminar manteniendo la potencia de recepción constante.',
+ q:'¿Cuál es la justificación correcta de la ruta que debe seguir?',
+ opts:['Debe moverse en la dirección de ∇S, porque así la señal se mantiene estable.',
+       'Debe moverse perpendicular a ∇S: en esa dirección D_u S = ∇S · u = 0, de modo que S no cambia instantáneamente — camina sobre la curva de nivel de la señal.',
+       'Debe moverse en línea recta hacia la antena.',
+       'Debe moverse en dirección −∇S para no saturar el receptor.'],
+ ans:1,
+ fb:'Si u ⊥ ∇S, el producto punto es cero y la potencia no varía: la trayectoria sigue la curva de nivel de S. Moverse según ±∇S produce el máximo aumento o disminución — exactamente lo contrario de lo pedido.'}
+];
+
+/* ---------- Estado del quiz ---------- */
+let qIndex=0, qScore=0, qAnswered=false;
+let compScore={I:0,F:0,A:0}, compTotal={I:0,F:0,A:0};
+let studentName='';
+const COMP_NAMES={I:'Interpreta',F:'Formula',A:'Argumenta'};
+
+function startIFA(){
+  const name=document.getElementById('student-name').value.trim();
+  if(name.length<3){ document.getElementById('name-err').textContent='Escribe tu nombre para personalizar el certificado.'; return; }
+  studentName=name;
+  document.getElementById('name-err').textContent='';
+  qIndex=0; qScore=0; compScore={I:0,F:0,A:0}; compTotal={I:0,F:0,A:0};
+  IFA_QUESTIONS.forEach(q=>compTotal[q.comp]++);
+  document.getElementById('ifa-start').style.display='none';
+  document.getElementById('ifa-results').style.display='none';
+  document.getElementById('ifa-quiz').style.display='block';
+  renderQuestion();
+}
+
+function renderQuestion(){
+  qAnswered=false;
+  const q=IFA_QUESTIONS[qIndex];
+  document.getElementById('ifa-counter').textContent='Pregunta '+(qIndex+1)+' / '+IFA_QUESTIONS.length;
+  document.getElementById('ifa-progress').style.width=(qIndex/IFA_QUESTIONS.length*100)+'%';
+  document.getElementById('ifa-score').textContent=qScore;
+  const tag=document.getElementById('q-tag');
+  tag.textContent=COMP_NAMES[q.comp];
+  tag.className='q-comp-tag '+q.comp;
+  document.getElementById('q-context').textContent=q.ctx;
+  document.getElementById('q-text').textContent=q.q;
+  const letters=['A','B','C','D'];
+  document.getElementById('q-options').innerHTML=q.opts.map((o,i)=>
+    '<button class="opt" onclick="answer('+i+')"><span class="letter">'+letters[i]+'</span><span>'+o+'</span></button>'
+  ).join('');
+  const f=document.getElementById('q-feedback');
+  f.className='q-feedback'; f.innerHTML='';
+  document.getElementById('q-next').style.display='none';
+  document.getElementById('ifa-quiz').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function answer(i){
+  if(qAnswered) return;
+  qAnswered=true;
+  const q=IFA_QUESTIONS[qIndex];
+  const opts=document.querySelectorAll('#q-options .opt');
+  opts.forEach(o=>o.disabled=true);
+  const correct = i===q.ans;
+  if(correct){ qScore++; compScore[q.comp]++; opts[i].classList.add('sel-correct'); }
+  else{ opts[i].classList.add('sel-wrong'); opts[q.ans].classList.add('sel-correct','reveal-correct'); }
+  const f=document.getElementById('q-feedback');
+  f.className='q-feedback '+(correct?'ok':'no');
+  f.innerHTML='<b>'+(correct?'✔ ¡Correcto!':'✘ No es correcto. La respuesta era la opción '+['A','B','C','D'][q.ans]+'.')+'</b>'+q.fb;
+  document.getElementById('ifa-score').textContent=qScore;
+  const btn=document.getElementById('q-next');
+  btn.textContent = qIndex===IFA_QUESTIONS.length-1 ? 'Ver mis resultados →' : 'Siguiente →';
+  btn.style.display='inline-flex';
+}
+
+function nextQuestion(){
+  qIndex++;
+  if(qIndex<IFA_QUESTIONS.length) renderQuestion();
+  else showResults();
+}
+
+function showResults(){
+  document.getElementById('ifa-quiz').style.display='none';
+  const res=document.getElementById('ifa-results');
+  res.style.display='block';
+  const passed = qScore>=9;
+  document.getElementById('res-title').textContent = passed ? '🏆 ¡Reto superado, '+studentName.split(' ')[0]+'!' : 'Reto completado';
+  document.getElementById('res-score').textContent = qScore+' / '+IFA_QUESTIONS.length;
+  document.getElementById('bd-i').textContent=compScore.I+' / '+compTotal.I;
+  document.getElementById('bd-f').textContent=compScore.F+' / '+compTotal.F;
+  document.getElementById('bd-a').textContent=compScore.A+' / '+compTotal.A;
+  const weakest = Object.keys(compScore).sort((a,b)=>(compScore[a]/compTotal[a])-(compScore[b]/compTotal[b]))[0];
+  document.getElementById('res-msg').textContent = passed
+    ? 'Demostraste dominio de las competencias Interpreta, Formula y Argumenta sobre derivadas multivariadas. Tu certificado está listo para descargar. Sugerencia: refuerza "'+COMP_NAMES[weakest]+'" en el Laboratorio Virtual para consolidar el 100%.'
+    : 'Necesitas 9 aciertos para el certificado. Tu competencia con mayor oportunidad de mejora es "'+COMP_NAMES[weakest]+'": vuelve a la pestaña de Reforzamiento Teórico y al Laboratorio Virtual, experimenta con las gráficas y vuelve a intentarlo. ¡Estás cerca!';
+  document.getElementById('cert-zone').style.display = passed ? 'block' : 'none';
+  if(passed) drawCertificate();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetIFA(){
+  document.getElementById('ifa-results').style.display='none';
+  document.getElementById('ifa-start').style.display='block';
+}
+
+/* ---------- Certificado ---------- */
+function drawCertificate(){
+  const c=document.getElementById('certCanvas'), ctx=c.getContext('2d');
+  const W=c.width,H=c.height;
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#0B1026'); bg.addColorStop(1,'#141C3A');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  ctx.save(); ctx.globalAlpha=0.22; ctx.strokeStyle='#22D3EE'; ctx.lineWidth=1.5;
+  for(let r=40;r<=340;r+=50){ ctx.beginPath(); ctx.ellipse(W-170,H-140,r,r*0.45,0,0,Math.PI*2); ctx.stroke(); }
+  ctx.strokeStyle='#A78BFA';
+  for(let r=30;r<=230;r+=45){ ctx.beginPath(); ctx.ellipse(150,120,r,r*0.45,0,0,Math.PI*2); ctx.stroke(); }
+  ctx.restore();
+
+  const bd=ctx.createLinearGradient(0,0,W,0);
+  bd.addColorStop(0,'#22D3EE'); bd.addColorStop(0.55,'#A78BFA'); bd.addColorStop(1,'#F472B6');
+  ctx.strokeStyle=bd; ctx.lineWidth=6; ctx.strokeRect(34,34,W-68,H-68);
+  ctx.lineWidth=1.5; ctx.strokeRect(52,52,W-104,H-104);
+
+  ctx.textAlign='center';
+  ctx.fillStyle='#22D3EE';
+  ctx.font='600 26px "Space Grotesk", sans-serif';
+  ctx.fillText('L A B O R A T O R I O   D E   C Á L C U L O   M U L T I V A R I A D O', W/2, 150);
+
+  ctx.fillStyle='#E9EEFF';
+  ctx.font='700 64px "Space Grotesk", sans-serif';
+  ctx.fillText('Certificado de Aprobación', W/2, 245);
+
+  ctx.fillStyle='#9AA7D9';
+  ctx.font='400 28px "IBM Plex Sans", sans-serif';
+  ctx.fillText('Se otorga el presente reconocimiento a', W/2, 330);
+
+  ctx.font='700 58px "Space Grotesk", sans-serif';
+  const ng=ctx.createLinearGradient(W/2-350,0,W/2+350,0);
+  ng.addColorStop(0,'#22D3EE'); ng.addColorStop(1,'#F472B6');
+  ctx.fillStyle=ng;
+  ctx.fillText(studentName, W/2, 420);
+  ctx.strokeStyle='#3A4680'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(W/2-380,445); ctx.lineTo(W/2+380,445); ctx.stroke();
+
+  ctx.fillStyle='#C6CFF2';
+  ctx.font='400 27px "IBM Plex Sans", sans-serif';
+  ctx.fillText('por superar la evaluación por competencias IFA (Interpreta · Formula · Argumenta)', W/2, 510);
+  ctx.fillText('sobre Derivadas Parciales, Derivadas de Orden Superior,', W/2, 552);
+  ctx.fillText('Gradiente y Derivada Direccional de funciones multivariadas', W/2, 594);
+
+  ctx.fillStyle='#34D399';
+  ctx.font='700 40px "Space Grotesk", sans-serif';
+  ctx.fillText('Resultado: '+qScore+' / 15 aciertos', W/2, 680);
+
+  ctx.fillStyle='#9AA7D9';
+  ctx.font='400 24px "IBM Plex Sans", sans-serif';
+  ctx.fillText('Interpreta '+compScore.I+'/'+compTotal.I+'    ·    Formula '+compScore.F+'/'+compTotal.F+'    ·    Argumenta '+compScore.A+'/'+compTotal.A, W/2, 730);
+
+  const fecha=new Date().toLocaleDateString('es-CO',{year:'numeric',month:'long',day:'numeric'});
+  ctx.fillText('Expedido el '+fecha, W/2, 830);
+  ctx.fillStyle='#5E6BA8';
+  ctx.font='400 20px "IBM Plex Sans", sans-serif';
+  ctx.fillText('Departamento de Ciencias Básicas · Cálculo Multivariado · Docente: Astrid Bolívar', W/2, 900);
+}
+
+function downloadCert(){
+  const a=document.createElement('a');
+  a.download='Certificado_Derivadas_Multivariadas_'+studentName.replace(/\s+/g,'_')+'.png';
+  a.href=document.getElementById('certCanvas').toDataURL('image/png');
+  a.click();
+}
+
+/* ============================================================
+   DERIVA PASO A PASO · motor simbólico
+============================================================ */
+const PASO = {mode:'px'};
+
+function pasoMode(m){
+  PASO.mode = m;
+  document.querySelectorAll('#paso-modes .chip').forEach(c=>c.classList.toggle('active', c.dataset.m===m));
+  const show = (id,on)=>document.getElementById(id).style.display = on?'flex':'none';
+  show('paso-extra-order', m==='sup');
+  show('paso-extra-a', m==='grad'||m==='dir');
+  show('paso-extra-b', m==='grad'||m==='dir');
+  show('paso-extra-v1', m==='dir');
+  show('paso-extra-v2', m==='dir');
+}
+function setPaso(expr){ document.getElementById('paso-func').value = expr; generatePaso(); }
+
+/* --- separar en términos aditivos con signo --- */
+function splitTerms(node, sign, out){
+  if(node.type==='ParenthesisNode') return splitTerms(node.content, sign, out);
+  if(node.type==='OperatorNode' && node.fn==='add'){ splitTerms(node.args[0],sign,out); splitTerms(node.args[1],sign,out); }
+  else if(node.type==='OperatorNode' && node.fn==='subtract'){ splitTerms(node.args[0],sign,out); splitTerms(node.args[1],-sign,out); }
+  else if(node.type==='OperatorNode' && node.fn==='unaryMinus'){ splitTerms(node.args[0],-sign,out); }
+  else out.push({node, sign});
+  return out;
+}
+function hasVar(node,v){ return node.filter(n=>n.isSymbolNode && n.name===v).length>0; }
+
+/* --- identificar la regla dominante de un término --- */
+function ruleFor(node,v){
+  const other = v==='x'?'y':'x';
+  if(!hasVar(node,v)) return {name:'Constante respecto a '+v,
+    expl:'El término no contiene '+v+'. Como derivamos “congelando” '+other+', todo lo que no depende de '+v+' es una constante y su derivada es 0.'};
+  const funcs = node.filter(n=>n.type==='FunctionNode');
+  if(funcs.length){
+    const chain = funcs.some(fn=>fn.args[0] && fn.args[0].toString()!==v);
+    if(chain) return {name:'Regla de la cadena',
+      expl:'Deriva la función externa evaluada en el argumento interno y multiplica por la derivada parcial del argumento respecto a '+v+' (tratando '+other+' como constante).'};
+    return {name:'Función elemental',
+      expl:'Aplica la tabla de derivadas directamente; los factores en '+other+' se conservan como constantes multiplicativas.'};
+  }
+  if(node.type==='OperatorNode' && node.fn==='divide' && hasVar(node.args[1],v))
+    return {name:'Regla del cociente', expl:'(u/w)′ = (u′w − uw′)/w², derivando respecto a '+v+' con '+other+' constante.'};
+  if(hasVar(node,other)) return {name:'Potencia con constante multiplicativa',
+    expl:'Los factores en '+other+' actúan como constantes: se conservan intactos y se aplica la regla de la potencia solo a la parte en '+v+'.'};
+  return {name:'Regla de la potencia', expl:'∂('+v+'ⁿ)/∂'+v+' = n·'+v+'ⁿ⁻¹.'};
+}
+
+function simp(node){
+  try{ return math.simplify(node).toString(); }catch(e){ return node.toString(); }
+}
+function dTerm(node,v){
+  try{ return simp(math.derivative(node,v)); }catch(e){ return math.derivative(node,v).toString(); }
+}
+function sgnPref(s){ return s<0 ? '− ' : '+ '; }
+
+/* --- tabla compacta término → regla → derivada --- */
+function termTable(node,v){
+  const terms = splitTerms(node,1,[]);
+  const rows = terms.map(t=>{
+    const r = ruleFor(t.node,v);
+    const d = dTerm(t.node,v);
+    return '<tr><td>'+sgnPref(t.sign)+t.node.toString()+'</td><td><span class="rule-badge">'+r.name+'</span></td><td>'+(d==='0'?(t.sign<0?'− 0':'+ 0'):sgnPref(t.sign)+d)+'</td></tr>';
+  }).join('');
+  return '<table class="dtable"><tr><th>Término</th><th>Regla aplicada</th><th>∂/∂'+v+'</th></tr>'+rows+'</table>';
+}
+
+/* --- pasos detallados de una derivada parcial --- */
+function stepsPartial(node,v,fLabel){
+  const other = v==='x'?'y':'x';
+  const steps = [];
+  steps.push({badge:'Estrategia', title:'Congela la variable '+other,
+    html:'<p>Queremos <b>∂'+fLabel+'/∂'+v+'</b>. En una derivada parcial, la variable <b>'+other+'</b> se trata exactamente como si fuera un número fijo (piensa en ella como un 5). Solo '+v+' “se mueve”.</p><div class="formula">f = '+node.toString()+'</div>'});
+  const terms = splitTerms(node,1,[]);
+  if(terms.length>1){
+    steps.push({badge:'Linealidad', title:'Separa la función en términos',
+      html:'<p>La derivada de una suma es la suma de las derivadas, así que derivamos <b>término a término</b>:</p><div class="formula">'+terms.map(t=>sgnPref(t.sign)+'[ '+t.node.toString()+' ]').join('  ')+'</div>'});
+  }
+  terms.forEach((t,i)=>{
+    const r = ruleFor(t.node,v);
+    steps.push({badge:r.name, title:'Deriva el término '+(terms.length>1?(i+1)+' de '+terms.length:'único')+': '+t.node.toString(),
+      html:'<p>'+r.expl+'</p><div class="formula">∂/∂'+v+' [ '+t.node.toString()+' ] = '+dTerm(t.node,v)+'</div>'+(t.sign<0?'<p style="font-size:.88rem;color:var(--muted)">El término entra con signo negativo, que se conserva en el resultado.</p>':'')});
+  });
+  const raw = terms.map(t=>{const d=dTerm(t.node,v);return d==='0'?null:sgnPref(t.sign)+'('+d+')';}).filter(Boolean).join(' ');
+  const final = simp(math.derivative(node,v));
+  steps.push({badge:'Resultado', title:'Combina y simplifica',
+    html:(terms.length>1?'<p>Suma los resultados parciales (los términos con derivada 0 desaparecen):</p><div class="formula">'+(raw||'0')+'</div>':'')+'<p>Forma simplificada:</p><div class="formula" style="border-left-color:var(--pink)">∂'+fLabel+'/∂'+v+' = '+final+'</div>'});
+  return {steps, result: final};
+}
+
+function generatePaso(){
+  const errEl=document.getElementById('paso-err'); errEl.textContent='';
+  const expr=document.getElementById('paso-func').value.trim();
+  let node;
+  try{ node=math.parse(expr); math.derivative(node,'x'); math.derivative(node,'y'); }
+  catch(e){ errEl.textContent='No pude interpretar o derivar la función. Usa sintaxis como x^2*y, sin(x*y), exp(x), log(x), sqrt(x).'; return; }
+
+  let steps=[], title='';
+  const m=PASO.mode;
+
+  if(m==='px'||m==='py'){
+    const v=m==='px'?'x':'y';
+    title='∂f/∂'+v+' de f(x,y) = '+node.toString();
+    steps=stepsPartial(node,v,'f').steps;
+  }
+
+  if(m==='sup'){
+    const ord=document.getElementById('paso-order').value; // xx, yy, xy, yx
+    const v1=ord[0], v2=ord[1];
+    const sub={'xx':'fₓₓ','yy':'fᵧᵧ','xy':'fₓᵧ','yx':'fᵧₓ'}[ord];
+    title=sub+' de f(x,y) = '+node.toString();
+    steps.push({badge:'Estrategia', title:'Una segunda derivada se construye en dos etapas',
+      html:'<p><b>'+sub+'</b> significa: deriva f respecto a <b>'+v1+'</b> y al resultado derívalo respecto a <b>'+v2+'</b>. Cada etapa es una derivada parcial ordinaria.</p><div class="formula">'+sub+' = ∂/∂'+v2+' ( ∂f/∂'+v1+' )</div>'});
+    const d1=math.derivative(node,v1);
+    steps.push({badge:'Etapa 1', title:'Primera derivada: ∂f/∂'+v1,
+      html:termTable(node,v1)+'<div class="formula" style="margin-top:12px">∂f/∂'+v1+' = '+simp(d1)+'</div>'});
+    let d1s; try{ d1s=math.simplify(d1); }catch(e){ d1s=d1; }
+    const d2=math.derivative(d1s,v2);
+    steps.push({badge:'Etapa 2', title:'Deriva el resultado respecto a '+v2,
+      html:'<p>Ahora la “función de entrada” es ∂f/∂'+v1+'. Repite el proceso, esta vez congelando '+(v2==='x'?'y':'x')+':</p>'+termTable(d1s,v2)+'<div class="formula" style="margin-top:12px;border-left-color:var(--pink)">'+sub+' = '+simp(d2)+'</div>'});
+    if(ord==='xy'||ord==='yx'){
+      const otherOrd = ord==='xy'?'yx':'xy';
+      const oSub = {'xy':'fₓᵧ','yx':'fᵧₓ'}[otherOrd];
+      const dOther = math.derivative(math.derivative(node,otherOrd[0]),otherOrd[1]);
+      steps.push({badge:'Clairaut', title:'Verificación con el teorema de Clairaut',
+        html:'<p>Derivando en el orden contrario:</p><div class="formula">'+oSub+' = '+simp(dOther)+'</div><p>Como las segundas derivadas de esta función son continuas, ambas mixtas coinciden: <b>el orden de derivación no altera el resultado</b>. Esta verificación es tu mejor herramienta de autocorrección en un parcial.</p>'});
+    }
+  }
+
+  if(m==='grad'||m==='dir'){
+    const a=parseFloat(document.getElementById('paso-a').value);
+    const b=parseFloat(document.getElementById('paso-b').value);
+    if(isNaN(a)||isNaN(b)){ errEl.textContent='Ingresa el punto (a, b).'; return; }
+    const px=stepsPartial(node,'x','f'), py=stepsPartial(node,'y','f');
+    const fxC=math.parse(px.result).compile(), fyC=math.parse(py.result).compile();
+    const fxv=evalSafe(fxC,a,b), fyv=evalSafe(fyC,a,b);
+    if(fxv===null||fyv===null){ errEl.textContent='Las derivadas no están definidas en ('+a+', '+b+'). Prueba otro punto.'; return; }
+    const mag=Math.hypot(fxv,fyv);
+
+    if(m==='grad'){
+      title='∇f de f(x,y) = '+node.toString()+' en el punto ('+a+', '+b+')';
+      steps.push({badge:'Definición', title:'El gradiente reúne las dos parciales',
+        html:'<div class="formula">∇f(x,y) = ( ∂f/∂x , ∂f/∂y )</div><p>Necesitamos dos derivadas parciales; calculamos cada una término a término.</p>'});
+      steps.push({badge:'Componente 1', title:'Calcula ∂f/∂x (congela y)',
+        html:termTable(node,'x')+'<div class="formula" style="margin-top:12px">∂f/∂x = '+px.result+'</div>'});
+      steps.push({badge:'Componente 2', title:'Calcula ∂f/∂y (congela x)',
+        html:termTable(node,'y')+'<div class="formula" style="margin-top:12px">∂f/∂y = '+py.result+'</div>'});
+      steps.push({badge:'Ensamblaje', title:'Construye el vector gradiente',
+        html:'<div class="formula">∇f(x,y) = ( '+px.result+' , '+py.result+' )</div>'});
+      steps.push({badge:'Evaluación', title:'Evalúa en el punto ('+a+', '+b+')',
+        html:'<p>Sustituye x = '+a+' y y = '+b+' en cada componente:</p><div class="formula" style="border-left-color:var(--pink)">∇f('+a+', '+b+') = ( '+fmt(fxv)+' , '+fmt(fyv)+' )</div>'});
+      steps.push({badge:'Interpretación', title:'Lee el resultado geométricamente',
+        html:'<p>· La <b>tasa máxima de cambio</b> de f en ('+a+', '+b+') es |∇f| = √(('+fmt(fxv)+')² + ('+fmt(fyv)+')²) = <b>'+fmt(mag)+'</b>.</p>'+(mag>1e-9?'<p>· Ocurre en la dirección θ* = '+fmt((Math.atan2(fyv,fxv)*180/Math.PI+360)%360,1)+'° y el vector es <b>perpendicular</b> a la curva de nivel que pasa por el punto.</p>':'<p>· ∇f = (0,0): el punto es <b>crítico</b>; toda derivada direccional vale 0 allí.</p>')+'<p style="color:var(--muted);font-size:.9rem">Verifícalo visualmente en el Laboratorio Virtual con esta misma función y punto.</p>'});
+    }
+
+    if(m==='dir'){
+      const v1=parseFloat(document.getElementById('paso-v1').value);
+      const v2=parseFloat(document.getElementById('paso-v2').value);
+      if(isNaN(v1)||isNaN(v2)||(v1===0&&v2===0)){ errEl.textContent='Ingresa un vector dirección v = (v₁, v₂) no nulo.'; return; }
+      const nv=Math.hypot(v1,v2);
+      const u1=v1/nv, u2=v2/nv;
+      const duf=fxv*u1+fyv*u2;
+      const isUnit=Math.abs(nv-1)<1e-9;
+      title='D_u f en ('+a+', '+b+') con dirección v = ('+v1+', '+v2+'), para f = '+node.toString();
+      steps.push({badge:'Definición', title:'La fórmula exige un vector unitario',
+        html:'<div class="formula">D<sub>u</sub>f(a,b) = ∇f(a,b) · u,&nbsp;&nbsp;con |u| = 1</div><p>El plan tiene tres piezas: (1) el gradiente, (2) normalizar la dirección, (3) el producto punto.</p>'});
+      steps.push({badge:'Gradiente', title:'Calcula ∇f término a término',
+        html:'<p><b>∂f/∂x</b> (congela y):</p>'+termTable(node,'x')+'<p style="margin-top:12px"><b>∂f/∂y</b> (congela x):</p>'+termTable(node,'y')+'<div class="formula" style="margin-top:12px">∇f(x,y) = ( '+px.result+' , '+py.result+' )</div>'});
+      steps.push({badge:'Evaluación', title:'Evalúa el gradiente en ('+a+', '+b+')',
+        html:'<div class="formula">∇f('+a+', '+b+') = ( '+fmt(fxv)+' , '+fmt(fyv)+' )</div>'});
+      steps.push({badge:isUnit?'Verificación':'Normalización', title:isUnit?'Verifica que v ya es unitario':'Normaliza el vector dirección — el paso que nadie puede saltarse',
+        html:'<p>|v| = √('+v1+'² + '+v2+'²) = √'+fmt(v1*v1+v2*v2)+' = <b>'+fmt(nv)+'</b>.</p>'+(isUnit?'<p>Como |v| = 1, puedes usar u = v directamente.</p>':'<div class="formula">u = v/|v| = ( '+fmt(u1)+' , '+fmt(u2)+' )</div><p style="color:var(--red);font-size:.9rem">⚠ Usar v sin normalizar habría dado '+fmt(fxv*v1+fyv*v2)+' en lugar del valor correcto: es el error más frecuente en este tema.</p>')});
+      steps.push({badge:'Producto punto', title:'Proyecta el gradiente sobre la dirección',
+        html:'<div class="formula">D<sub>u</sub>f = ('+fmt(fxv)+')('+fmt(u1)+') + ('+fmt(fyv)+')('+fmt(u2)+')</div><div class="formula" style="border-left-color:var(--pink)">D<sub>u</sub>f('+a+', '+b+') = '+fmt(duf)+'</div>'});
+      const ratio = mag>1e-9 ? duf/mag : 0;
+      steps.push({badge:'Interpretación', title:'¿Qué significa este número?',
+        html:'<p>· En la dirección u, f '+(Math.abs(duf)<1e-9?'<b>no cambia instantáneamente</b>: u es tangente a la curva de nivel':(duf>0?'<b>crece</b>':'<b>decrece</b>')+' a razón de '+fmt(Math.abs(duf))+' unidades de f por unidad de distancia')+'.</p>'+(mag>1e-9?'<p>· La tasa máxima posible en este punto es |∇f| = '+fmt(mag)+'; tu dirección aprovecha el '+fmt(Math.abs(ratio)*100,1)+'% de ella (D<sub>u</sub>f = |∇f|·cos φ, con φ = '+fmt(Math.acos(Math.max(-1,Math.min(1,ratio)))*180/Math.PI,1)+'°).</p>':'')+'<p style="color:var(--muted);font-size:.9rem">Comprueba este resultado en el Laboratorio Virtual: ingresa la misma función, punto y el ángulo θ = '+fmt((Math.atan2(u2,u1)*180/Math.PI+360)%360,1)+'°.</p>'});
+    }
+  }
+
+  document.getElementById('paso-title').textContent=title;
+  renderPaso(steps);
+}
+
+/* --- revelado progresivo --- */
+let pasoSteps=[], pasoIdx=0;
+function renderPaso(steps){
+  pasoSteps=steps; pasoIdx=0;
+  document.getElementById('paso-steps').innerHTML = steps.map((s,i)=>
+    '<div class="step-card'+(i>0?' hiddenstep':'')+'" id="step-'+i+'"><div class="step-head"><span class="step-num">Paso '+(i+1)+' de '+steps.length+'</span><span class="rule-badge">'+s.badge+'</span></div><h3>'+s.title+'</h3><div>'+s.html+'</div></div>'
+  ).join('');
+  document.getElementById('paso-output').style.display='block';
+  updatePasoNav();
+  document.getElementById('paso-output').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function pasoNext(){
+  if(pasoIdx<pasoSteps.length-1){
+    pasoIdx++;
+    const el=document.getElementById('step-'+pasoIdx);
+    el.classList.remove('hiddenstep');
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  updatePasoNav();
+}
+function pasoAll(){
+  document.querySelectorAll('#paso-steps .step-card').forEach(c=>c.classList.remove('hiddenstep'));
+  pasoIdx=pasoSteps.length-1;
+  updatePasoNav();
+}
+function updatePasoNav(){
+  const btn=document.getElementById('paso-next');
+  const done = pasoIdx>=pasoSteps.length-1;
+  btn.disabled=done;
+  btn.textContent = done ? '✔ Procedimiento completo' : 'Revelar siguiente paso →';
+}
+
+/* ============================================================
+   INICIALIZACIÓN Y EVENTOS
+============================================================ */
+document.getElementById('t1-func').addEventListener('change',drawT1);
+document.getElementById('t1-a').addEventListener('input',drawT1);
+document.getElementById('t1-b').addEventListener('input',drawT1);
+document.getElementById('t3-func').addEventListener('change',drawT3);
+document.getElementById('t4-theta').addEventListener('input',drawT4);
+document.getElementById('t2-func').addEventListener('keydown',e=>{if(e.key==='Enter')runClairaut();});
+document.getElementById('lab-func').addEventListener('keydown',e=>{if(e.key==='Enter')runLab();});
+document.getElementById('paso-func').addEventListener('keydown',e=>{if(e.key==='Enter')generatePaso();});
+document.getElementById('student-name').addEventListener('keydown',e=>{if(e.key==='Enter')startIFA();});
+window.addEventListener('resize',()=>{
+  document.querySelectorAll('.tab-panel.active .plot').forEach(el=>{ if(el.data) Plotly.Plots.resize(el); });
+});
+window.addEventListener('load',()=>{ rendered.teoria=true; initTeoria(); });
+</script>
+</body>
+</html>
